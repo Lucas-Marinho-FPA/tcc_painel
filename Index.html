@@ -1,0 +1,2605 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<!--
+===============================================================================
+  Dashboard de Indicadores Financeiros — Grandes Instituições Financeiras
+  Trabalho de Conclusão de Curso · MBA em Finanças e Controladoria · USP/ESALQ
+
+  Copyright (c) 2026 Lucas Marinho de Lima. Todos os direitos reservados.
+
+  Esta obra, incluindo seu código-fonte, estrutura de dados, framework
+  analítico e metodologia de cálculo, é protegida pela legislação brasileira
+  de direitos autorais (Lei nº 9.610/1998) e de programas de computador
+  (Lei nº 9.609/1998). É vedada a reprodução, cópia, distribuição, extração
+  ou criação de obras derivadas, total ou parcial, sem autorização expressa
+  e por escrito do autor.
+
+  Contato do autor: [inserir e-mail/identificação]
+===============================================================================
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dashboard · Indicadores Financeiros Bancários · MBA USP ESALQ</title>
+<meta name="author" content="Lucas Marinho de Lima">
+<meta name="copyright" content="© 2026 Lucas Marinho de Lima. Todos os direitos reservados.">
+<meta name="description" content="Dashboard analítico de indicadores financeiros das cinco maiores instituições financeiras brasileiras — TCC MBA USP/ESALQ.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<style>
+/* =============================================
+   RESET & TOKENS
+   ============================================= */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F8F9FA; --card:#fff; --border:#E5E7EB;
+  --navy:#0A1931; --navy2:#162845; --navy3:#1e3460;
+  --gold:#C5A880; --gold2:#b39060;
+  --text:#1a2340; --muted:#6b7280; --light:#9ca3af;
+  --radius:6px;
+}
+body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6}
+
+/* =============================================
+   HEADER
+   ============================================= */
+header{background:var(--navy);color:#fff;padding:0 40px}
+.hdr-inner{display:flex;align-items:center;justify-content:flex-start;min-height:72px;gap:20px}
+.hdr-brand{display:flex;align-items:center;gap:14px;flex-shrink:0}
+.hdr-logo{width:44px;height:44px;background:var(--gold);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:var(--navy);letter-spacing:1px;flex-shrink:0}
+.hdr-title h1{font-size:16px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.hdr-title p{font-size:11px;color:#8fa8c8;margin-top:2px}
+
+/* =============================================
+   STICKY CTRL BAR
+   ============================================= */
+.ctrl-bar{position:sticky;top:0;z-index:1000;background:var(--navy);padding:10px 40px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--gold)}
+.ctrl-grp{display:flex;align-items:center;gap:8px}
+.ctrl-lbl{color:#8fa8c8;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
+.ctrl-select{background:var(--navy2);color:#fff;border:1px solid var(--navy3);border-radius:4px;padding:6px 28px 6px 10px;font-size:12px;cursor:pointer;outline:none;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23C5A880'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;min-width:180px}
+.ctrl-select:hover,.ctrl-select:focus{border-color:var(--gold)}
+.ctrl-div{width:1px;height:26px;background:var(--navy3)}
+.ctrl-badge{margin-left:auto;background:var(--navy2);border:1px solid var(--navy3);border-radius:4px;padding:4px 10px;font-size:11px;color:#8fa8c8}
+.ctrl-badge strong{color:var(--gold)}
+
+/* =============================================
+   LAYOUT
+   ============================================= */
+main{max-width:1400px;margin:0 auto;padding:28px 40px 60px}
+section{margin-bottom:44px}
+
+/* =============================================
+   SECTION HEADER
+   ============================================= */
+.sec-hdr{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:10px;border-bottom:2px solid var(--navy)}
+.sec-hdr h2{font-size:13px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.8px}
+.sec-badge{background:var(--gold);color:var(--navy);font-size:10px;font-weight:700;padding:2px 8px;border-radius:3px}
+.hero-intro{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:var(--radius);padding:22px 26px;margin-bottom:28px}
+.hero-intro .hero-badge{display:inline-block;background:var(--navy);color:var(--gold);margin-bottom:10px;text-transform:uppercase;letter-spacing:.6px}
+.hero-intro h2{font-size:18px;font-weight:700;color:var(--navy);margin:0 0 10px;letter-spacing:.2px;text-transform:none}
+.hero-intro p{font-size:13px;color:#374151;line-height:1.8;margin:0 0 8px}
+.hero-intro p:last-child{margin-bottom:0}
+.hero-intro p strong{color:var(--navy)}
+@media(max-width:980px){.hero-intro{padding:18px}}
+
+/* =============================================
+   CARDS
+   ============================================= */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.card-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px}
+
+/* =============================================
+   GRIDS
+   ============================================= */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g2>.card{min-width:0}
+.g-scatter{display:grid;grid-template-columns:420px 1fr;gap:14px;align-items:start}
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+
+/* =============================================
+   CHART HEIGHTS
+   ============================================= */
+.ch{position:relative;height:260px}
+.ch-sm{position:relative;height:220px}
+
+/* =============================================
+   KPI CARDS
+   ============================================= */
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;border-top:3px solid var(--ic)}
+.kpi-inst{font-size:10px;color:var(--muted);font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:5px}
+.kpi-val{font-size:22px;font-weight:700;color:var(--navy)}
+.kpi-sub{font-size:10px;color:var(--light);margin-top:1px}
+
+/* =============================================
+   TABLES
+   ============================================= */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{background:var(--navy);color:var(--gold);padding:8px 12px;font-weight:700;font-size:11px;letter-spacing:.3px;white-space:nowrap}
+thead th:first-child{text-align:left}
+thead th:not(:first-child){text-align:right}
+tbody tr:nth-child(even){background:#f9fafb}
+tbody tr:hover{background:#f0f4ff}
+td{padding:7px 12px;border-bottom:1px solid #f0f0f0}
+td:first-child{text-align:left;font-weight:600}
+td:not(:first-child){text-align:right}
+td.na{color:var(--light);font-style:italic;text-align:right}
+
+/* =============================================
+   DOT + INST
+   ============================================= */
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle;flex-shrink:0}
+
+/* =============================================
+   DETAILS / SUMMARY (progressive disclosure)
+   ============================================= */
+details{background:var(--card);border:1px solid var(--border);border-left:6px solid var(--gold);border-radius:var(--radius);overflow:hidden}
+details+details{margin-top:10px}
+summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;align-items:center;justify-content:flex-start;gap:8px;font-size:13px;font-weight:700;color:var(--navy);background:#f4f6fb;transition:background .15s, color .15s;user-select:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'▾';font-size:13px;color:var(--gold2);transition:transform .2s;line-height:1}
+details[open] summary::after{transform:rotate(180deg)}
+summary:hover{background:var(--navy);color:var(--gold)}
+summary:hover::after{color:var(--gold)}
+summary:hover span{color:var(--gold)!important}
+summary:focus-visible{outline:2px solid var(--gold2);outline-offset:2px;border-radius:var(--radius)}
+details[open] summary{background:#eef1f8}
+details[open] summary:hover{background:var(--navy)}
+.diag-details[open]>summary{background:#eef1f8}
+.diag-details[open]>summary:hover{background:var(--navy)}
+.details-body{padding:18px;border-top:1px solid var(--border)}
+
+/* =============================================
+   EXEC SUMMARY
+   ============================================= */
+.exec-text p{margin-bottom:10px;font-size:13px;color:#374151;line-height:1.8}
+.exec-text p:last-child{margin-bottom:0}
+.exec-text strong{color:var(--navy)}
+
+/* =============================================
+   SCATTER LEGEND / BADGES
+   ============================================= */
+.quad-badges{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px}
+.q-badge{border-radius:3px;padding:3px 7px;font-size:9.5px;font-weight:700;display:flex;align-items:center;gap:5px;line-height:1.4}
+.q-badge .qb-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* =============================================
+   NOTES
+   ============================================= */
+.note{font-size:11.5px;color:var(--muted);background:#f8faff;border-left:3px solid var(--gold);padding:7px 12px;border-radius:0 4px 4px 0;margin-bottom:12px}
+
+/* =============================================
+   METHODOLOGY
+   ============================================= */
+.method-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.method-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.method-card h4{font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.method-card .mc-formula{font-size:11px;color:var(--text);background:#f8f9fa;border:1px solid var(--border);border-radius:3px;padding:6px 8px;margin:8px 0;font-family:monospace;letter-spacing:.2px}
+.method-card .mc-body{font-size:12px;color:var(--muted);line-height:1.65}
+.method-card .mc-body strong{color:var(--text)}
+
+/* =============================================
+   SCATTER FULL-WIDTH
+   ============================================= */
+.scatter-full{width:100%;position:relative;height:500px;margin-bottom:14px}
+.scatter-view{width:100%;position:relative;height:420px;margin-bottom:12px}
+
+/* =============================================
+   DIAGNOSTIC CARD
+   ============================================= */
+.diagnostic-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);border-left:6px solid var(--gold);padding:0;margin-bottom:14px}
+.diagnostic-card h3{font-size:12px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.7px;margin-bottom:12px}
+.diag-details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:14px 18px;background:#f4f6fb;transition:background .15s, color .15s;font-size:12px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.7px;user-select:none}
+.diag-details>summary::-webkit-details-marker{display:none}
+.diag-details>summary::after{content:'▾';font-size:13px;color:var(--gold2);transition:transform .2s;line-height:1}
+.diag-details[open]>summary::after{transform:rotate(180deg)}
+.diag-details>summary:hover{background:var(--navy);color:var(--gold)}
+.diag-details>summary:hover::after{color:var(--gold)}
+.diag-details>summary:hover span{color:var(--gold)}
+.diag-details>div{padding:18px;border-top:1px solid var(--border)}
+.card.diag-details{border-left:6px solid var(--gold);padding:0}
+.diag-quadrant{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.diag-q{border-radius:4px;padding:10px 14px;font-size:12px;line-height:1.6}
+.diag-q strong{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.diag-q.lideres{background:#e6f4ea;color:#137333}
+.diag-q.alavancada{background:#fef7e0;color:#b06000}
+.diag-q.recuperacao{background:#fce8e6;color:#c5221f}
+.diag-q.atencao{background:#e8f0fe;color:#1a73e8}
+.diag-empty{font-size:12px;color:var(--light);font-style:italic}
+
+/* =============================================
+   FATOS RELEVANTES
+   ============================================= */
+.fatos-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fato-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;border-left:4px solid var(--gold)}
+.fato-card h4{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.fato-card p{font-size:12px;color:var(--muted);line-height:1.65;margin-bottom:8px}
+.fato-card a{color:#1a73e8;font-size:11.5px;font-weight:600;text-decoration:none;word-break:break-all}
+.fato-links{display:flex;flex-direction:column;gap:5px;margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
+.fato-links a{display:block;color:#1a73e8;font-size:11px;font-weight:600;text-decoration:none;word-break:normal;line-height:1.4}
+.fato-links a:hover{text-decoration:underline}
+.ic-box{background:#fbfaf6;border-left:4px solid var(--gold);border-radius:0 4px 4px 0;padding:10px 14px;margin:0 0 10px;font-size:12px;color:#374151;line-height:1.7}
+.ic-box strong{color:var(--navy)}
+.ic-box.ic-key{background:#fff7ef;border-left-color:#FF6200}
+.ic-list{list-style:none;padding:0;margin:6px 0 0}
+.ic-list li{font-size:12px;color:#374151;line-height:1.6;padding:9px 0 9px 18px;border-bottom:1px solid var(--border);position:relative}
+.ic-list li:last-child{border-bottom:none}
+.ic-list li::before{content:'\25B8';position:absolute;left:0;top:9px;color:var(--gold);font-size:11px}
+.ic-list li strong{color:var(--navy)}
+.fato-card a:hover{text-decoration:underline}
+.fato-inst{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;padding:2px 7px;border-radius:3px;color:#fff}
+
+/* =============================================
+   RESPONSIVE
+   ============================================= */
+@media(max-width:980px){
+  header,.ctrl-bar,main{padding-left:20px;padding-right:20px}
+  .g2,.g-scatter,.kpi-row,.method-grid,.fatos-grid{grid-template-columns:1fr}
+}
+
+/* ===== Celular (≤600px) — coexiste com o breakpoint de 980px ===== */
+@media(max-width:600px){
+  /* Padding lateral compacto, sem colar nas bordas */
+  header,.ctrl-bar,main{padding-left:14px;padding-right:14px}
+  /* Header: marca pode quebrar em duas linhas em vez de estourar */
+  .hdr-inner{min-height:0;padding:6px 0;gap:12px}
+  /* Marca pode encolher; título e subtítulo quebram em várias linhas sem estourar a margem */
+  .hdr-brand{flex-shrink:1;min-width:0}
+  .hdr-title{min-width:0}
+  .hdr-title h1{white-space:normal;overflow-wrap:anywhere;font-size:15px;line-height:1.3}
+  .hdr-title p{white-space:normal;overflow-wrap:anywhere}
+  /* Barra de filtros: FIXA (sticky) no topo, empilhada verticalmente; padding reduzido p/ não comer a tela */
+  .ctrl-bar{position:sticky;top:0;z-index:1000;flex-direction:column;align-items:stretch;gap:10px;padding-top:10px;padding-bottom:10px}
+  .ctrl-grp{flex-direction:column;align-items:stretch;width:100%;gap:5px}
+  .ctrl-select{width:100%;min-width:0}
+  .ctrl-div{display:none}
+  .ctrl-badge{margin-left:0;align-self:flex-start}
+  /* Estatísticas econométricas em 2 colunas no celular */
+  .ols-stats{grid-template-columns:1fr 1fr}
+  /* Indicação visual de scroll horizontal nas tabelas largas */
+  .tbl-wrap{box-shadow:inset -14px 0 12px -12px rgba(10,25,49,.30)}
+  .site-footer{padding:22px 16px}
+  .site-footer .ft-author{font-size:11px}
+  .site-footer .ft-context{font-size:10px}
+  .site-footer .ft-terms{font-size:9px}
+}
+
+/* ===== Celular estreito (≤430px) — afina tipografia do cabeçalho ===== */
+@media(max-width:430px){
+  .hdr-title h1{font-size:14px}
+  .hdr-title p{font-size:10px}
+}
+
+/* ===== Rodapé de autoria ===== */
+.site-footer{background:var(--navy);border-top:3px solid var(--gold);padding:26px 40px;text-align:center;margin-top:32px}
+.site-footer .ft-author{font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.3px}
+.site-footer .ft-context{font-size:11px;color:#8fa8c8;margin-top:6px;line-height:1.6}
+.site-footer .ft-terms{font-size:10px;color:#6b7d96;margin-top:10px;line-height:1.6}
+
+/* =============================================
+   SESSÃO ECONOMÉTRICA — OLS Simples
+   ============================================= */
+.eco-note{font-size:12px;color:var(--muted);background:#f8faff;border-left:3px solid var(--gold);padding:8px 14px;border-radius:0 4px 4px 0;margin-bottom:14px;line-height:1.7}
+.ols-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px}
+.ols-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;min-width:0}
+.ols-card-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+.ols-card-subtitle{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:12px}
+.ols-chart-wrap{position:relative;height:260px;margin-bottom:14px}
+.ols-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;min-width:0}
+.ols-stat{background:#f8f9fa;border:1px solid var(--border);border-radius:4px;padding:8px 10px;text-align:center}
+.ols-stat .sv{font-size:17px;font-weight:700;color:var(--navy)}
+.ols-stat .sl{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
+.ols-stat .ss{font-size:9.5px;color:var(--light);margin-top:1px}
+.ols-eq{font-family:monospace;font-size:12px;background:#f0f4ff;border:1px solid #d0d9ff;border-radius:4px;padding:8px 12px;margin-bottom:10px;color:var(--navy);line-height:1.7}
+.ols-interp{font-size:12px;color:#374151;line-height:1.75;background:#fffdf5;border:1px solid #f0e6c8;border-radius:4px;padding:10px 14px;min-width:0}
+.ols-robust{margin-top:12px;border-left:4px solid var(--gold);background:#fbfaf6;border-radius:0 4px 4px 0;padding:10px 14px}
+.ols-robust .rob-head{font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ols-robust .rob-tag{font-size:9px;font-weight:700;color:var(--gold2);background:rgba(197,168,128,.15);border-radius:10px;padding:2px 7px;text-transform:none;letter-spacing:0}
+.ols-robust .rob-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.ols-robust .rob-tbl th{text-align:right;color:var(--muted);font-weight:600;font-size:9.5px;text-transform:uppercase;letter-spacing:.3px;padding:2px 6px;border-bottom:1px solid var(--border)}
+.ols-robust .rob-tbl th:first-child{text-align:left}
+.ols-robust .rob-tbl td{text-align:right;padding:3px 6px;color:var(--text)}
+.ols-robust .rob-tbl td:first-child{text-align:left;color:var(--muted)}
+.ols-robust .rob-tbl tr.rob-hl td{background:rgba(197,168,128,.10);font-weight:700;color:var(--navy)}
+.ols-robust .rob-note{font-size:10.5px;color:var(--muted);line-height:1.6;margin-top:8px}
+.ols-robust .rob-note strong{color:var(--text)}
+.exec-syn{font-size:11.5px;color:var(--muted);background:#f8faff;border-left:3px solid var(--gold);padding:9px 14px;border-radius:0 4px 4px 0;margin-bottom:14px;line-height:1.6}
+.exec-syn strong{color:var(--navy)}
+.exec-subhdr{font-size:12px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.6px;margin:22px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--navy)}
+.exec-diag{background:var(--card);border:1px solid var(--border);border-left:5px solid var(--dc);border-radius:6px;padding:12px 16px;margin-bottom:10px}
+.exec-diag h5{font-size:12.5px;font-weight:700;color:var(--navy);margin:0 0 7px;display:flex;align-items:center;gap:8px;line-height:1.3}
+.exec-diag .ed-num{width:20px;height:20px;border-radius:50%;background:var(--dc);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.exec-diag .ed-tag{color:var(--dc);font-weight:700}
+.exec-diag p{font-size:12px;color:#374151;line-height:1.7;margin:0}
+.exec-diag p strong{color:var(--navy)}
+.exec-para{font-size:12px;color:#374151;line-height:1.75;margin:0 0 10px}
+.exec-para strong{color:var(--navy)}
+.exec-concl{background:var(--navy);color:#e8eaf6;border-radius:6px;border-left:5px solid var(--gold);padding:16px 18px;margin-top:14px}
+.exec-concl .ec-title{font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.exec-concl p{font-size:12.5px;line-height:1.8;margin:0 0 8px}
+.exec-concl strong{color:#fff}
+.exec-concl .ec-note{font-size:11px;color:#8fa8c8;margin:6px 0 0;line-height:1.6}
+.exec-concl .ec-note strong{color:#c9d6ea}
+.ols-interp strong{color:var(--navy)}
+.ols-sig-ok{color:#137333;font-weight:700}
+.ols-sig-warn{color:#b45309;font-weight:700}
+.ols-legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.ols-legend-item{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--muted)}
+.ols-legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.ols-legend-line{width:18px;height:2px;flex-shrink:0}
+@media(max-width:980px){.ols-grid{grid-template-columns:1fr}.ols-stats{grid-template-columns:1fr 1fr}}
+
+/* ── Filtro de Instituições ── */
+.ols-sel-wrap{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.ols-sel-lbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.ols-sel{background:var(--navy2);color:#fff;border:1px solid var(--navy3);border-radius:4px;padding:5px 28px 5px 10px;font-size:11px;cursor:pointer;outline:none;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23C5A880'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;min-width:200px}
+.ols-sel:hover,.ols-sel:focus{border-color:var(--gold)}
+.ols-badge-n{display:inline-block;background:rgba(197,168,128,.15);color:var(--gold);font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:6px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-inner">
+    <div class="hdr-brand">
+      <div class="hdr-logo">LM</div>
+      <div class="hdr-title">
+        <h1>Dashboard de Indicadores Financeiros — Grandes Instituições Financeiras Brasileiras</h1>
+        <p>MBA em Finanças e Controladoria · USP ESALQ · Trabalho de Conclusão de Curso · Lucas Marinho</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="ctrl-bar">
+  <div class="ctrl-grp">
+    <label class="ctrl-lbl" for="sel-time">Horizonte</label>
+    <select id="sel-time" class="ctrl-select" onchange="updateAll(true);olsUpdate()">
+      <option value="all">Histórico Completo (1T22–4T25)</option>
+      <optgroup label="Anuais">
+        <option value="2022">2022</option>
+        <option value="2023">2023</option>
+        <option value="2024">2024</option>
+        <option value="2025">2025</option>
+      </optgroup>
+      <optgroup label="Trimestres">
+        <option value="1T22">1T22</option><option value="2T22">2T22</option>
+        <option value="3T22">3T22</option><option value="4T22">4T22</option>
+        <option value="1T23">1T23</option><option value="2T23">2T23</option>
+        <option value="3T23">3T23</option><option value="4T23">4T23</option>
+        <option value="1T24">1T24</option><option value="2T24">2T24</option>
+        <option value="3T24">3T24</option><option value="4T24">4T24</option>
+        <option value="1T25">1T25</option><option value="2T25">2T25</option>
+        <option value="3T25">3T25</option><option value="4T25">4T25</option>
+      </optgroup>
+    </select>
+  </div>
+  <div class="ctrl-div"></div>
+  <div class="ctrl-grp">
+    <label class="ctrl-lbl" for="sel-scatter-inst">Filtrar Instituições</label>
+    <select id="sel-scatter-inst" class="ctrl-select" onchange="updateScatterFilter();olsUpdate()">
+      <option value="all">Todas as Instituições (5)</option>
+      <optgroup label="Por Categoria">
+        <option value="privados">Bancos Privados — Bradesco + Itaú</option>
+        <option value="publicos">Bancos Públicos — BB + Caixa</option>
+        <option value="fintech">Fintech — Nubank</option>
+      </optgroup>
+      <optgroup label="Combinações">
+        <option value="priv_fin">Privados + Fintech</option>
+        <option value="pub_priv">Públicos + Privados</option>
+        <option value="pub_fin">Públicos + Fintech</option>
+      </optgroup>
+      <optgroup label="Individual">
+        <option value="bradesco">Bradesco</option>
+        <option value="itau">Itaú Unibanco</option>
+        <option value="bb">Banco do Brasil</option>
+        <option value="caixa">Caixa Econômica</option>
+        <option value="nubank">Nubank</option>
+      </optgroup>
+    </select>
+  </div>
+  <div class="ctrl-badge" id="ctrl-info"><strong>16</strong> trimestres</div>
+</div>
+
+<main>
+
+<section class="hero-intro">
+  <span class="sec-badge hero-badge">Comece aqui</span>
+  <h2>Bem-vindo(a) ao laboratório de análise.</h2>
+  <p>Este painel decompõe a performance das cinco maiores instituições financeiras do Brasil — Itaú, Bradesco, Banco do Brasil, Caixa e Nubank — ao longo de 16 trimestres (1T22 a 4T25), a partir de dados brutos auditáveis de seus relatórios oficiais.</p>
+  <p><strong>O que você vai encontrar:</strong> indicadores de rentabilidade, eficiência, risco e capital; matrizes de risco que cruzam margem, inadimplência e retorno; e regressões em painel que testam, estatisticamente, se a eficiência operacional explica o retorno — o eixo central da tese.</p>
+  <p><strong>Como navegar:</strong> use os filtros de <strong>Horizonte</strong> e <strong>Instituições</strong> acima para recortar o período e o grupo de bancos; dentro de cada seção de regressão, alterne entre <strong>OLS</strong> e <strong>Efeitos Fixos</strong>. Clique nos cabeçalhos para expandir cada análise. Os números recalculam automaticamente.</p>
+</section>
+
+<section id="executivo">
+  <div class="sec-hdr">
+    <h2>Diagnóstico Estratégico de Performance</h2>
+    <span class="sec-badge">MATRIZ DE VALOR</span>
+  </div>
+
+  <!-- 1. SCATTER FULL-WIDTH -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-title">Dispersão: Índice de Basileia (Solvência) vs. ROE (Return on Equity) — <span id="scatter-lbl">Histórico Completo (1T22–4T25)</span></div>
+    <div class="scatter-full"><canvas id="scatter_chart" role="img" aria-label="Gráfico de dispersão do Índice de Basileia versus ROE por instituição, no período selecionado"></canvas></div>
+    <p id="scatter-ref-text" style="font-size:10.5px;color:var(--light);margin-top:8px"></p>
+  </div>
+
+  <!-- 2. DIAGNÓSTICO AUTOMÁTICO -->
+  <details class="diagnostic-card diag-details" id="diagnostic-card">
+    <summary>Diagnóstico Automático — <span id="diag-period-lbl">Histórico Completo</span></summary>
+    <div id="diagnostic-text"></div>
+  </details>
+
+
+<section id="econometria">
+  <div class="sec-hdr" style="padding-bottom:0;margin-bottom:16px;min-height:2px"></div>
+  <details ontoggle="if(this.open) olsUpdate()">
+    <summary style="font-size:13px;text-transform:uppercase;letter-spacing:.8px;padding:16px 18px">Validação de Causalidade: Impacto da Eficiência no Retorno</summary>
+    <div class="details-body">
+
+  <div class="eco-note">
+    <strong>Abordagem:</strong> Análise econométrica via Painel de Efeitos Fixos: isola a heterogeneidade institucional para medir a sensibilidade marginal da Eficiência Operacional sobre a performance (ROE/RAROC), depurando variações estruturais de capital.
+  </div>
+
+  <div class="ols-sel-wrap" style="margin-bottom:12px">
+    <label class="ols-sel-lbl" for="ols-model-econometria">Modelo Econométrico</label>
+    <select id="ols-model-econometria" class="ols-sel" onchange="syncModel(this.value)">
+      <option value="pooled">OLS Simples (Pooled)</option>
+      <option value="fe">Efeitos Fixos (Within)</option>
+    </select>
+  </div>
+
+  <!-- Amostra das regressões (controlada pelos filtros do topo) -->
+  <div class="ols-sel-wrap">
+    <span class="ols-sel-lbl">Amostra ativa</span>
+    <span id="ols-badge" class="ols-badge-n">80 obs. · 5 inst.</span>
+    <span class="ols-sel-lbl" style="margin-left:10px;text-transform:none;letter-spacing:0;font-weight:600;color:var(--light)">Controlada pelos filtros de Horizonte e Instituições (topo) e pelo Modelo Econométrico de cada seção.</span>
+  </div>
+
+  <div class="ols-grid">
+
+    <!-- REGRESSÃO 1: ROE ~ EF -->
+    <div class="ols-card">
+      <div class="ols-card-title">Regressão 1 — Motor da Rentabilidade</div>
+      <div class="ols-card-subtitle">ROE Anualizado = α + β · Índice de Eficiência (Cost-to-Income)</div>
+      <div class="ols-legend" id="ols1_leg">
+        <span class="ols-legend-item"><span class="ols-legend-dot" style="background:#CC0000"></span>Bradesco</span>
+        <span class="ols-legend-item"><span class="ols-legend-dot" style="background:#FF6200"></span>Itaú</span>
+        <span class="ols-legend-item"><span class="ols-legend-dot" style="background:#E8B000"></span>BB</span>
+        <span class="ols-legend-item"><span class="ols-legend-dot" style="background:#0072BC"></span>Caixa</span>
+        <span class="ols-legend-item"><span class="ols-legend-dot" style="background:#820AD1"></span>Nubank</span>
+        <span class="ols-legend-item"><span class="ols-legend-line" style="background:var(--gold)"></span>Reta OLS</span>
+      </div>
+      <div class="ols-chart-wrap"><canvas id="ols1_chart" role="img" aria-label="Regressão linear do ROE anualizado em função do Índice de Eficiência"></canvas></div>
+      <div class="ols-stats" id="ols1_stats"></div>
+      <div class="ols-eq" id="ols1_eq">Calculando…</div>
+      <div class="ols-robust" id="ols1_robust"></div>
+      <div class="ols-interp" id="ols1_interp"></div>
+    </div>
+
+    <!-- REGRESSÃO 2: RAROC ~ EF -->
+    <div class="ols-card">
+      <div class="ols-card-title">Regressão 2 — Motor do Risco Regulatório</div>
+      <div class="ols-card-subtitle">RAROC (Retorno Ajustado ao Risco) = α + β · Índice de Eficiência (Cost-to-Income)</div>
+      <div class="ols-legend" id="ols2_leg">
+        <span class="ols-legend-item"><span class="ols-legend-dot" style="background:#CC0000"></span>Bradesco</span>
+        <span class="ols-legend-item"><span class="ols-legend-dot" style="background:#FF6200"></span>Itaú</span>
+        <span class="ols-legend-item"><span class="ols-legend-dot" style="background:#E8B000"></span>BB</span>
+        <span class="ols-legend-item"><span class="ols-legend-dot" style="background:#0072BC"></span>Caixa</span>
+        <span class="ols-legend-item"><span class="ols-legend-dot" style="background:#820AD1"></span>Nubank</span>
+        <span class="ols-legend-item"><span class="ols-legend-line" style="background:var(--gold)"></span>Reta OLS</span>
+      </div>
+      <div class="ols-chart-wrap"><canvas id="ols2_chart" role="img" aria-label="Regressão linear do RAROC em função do Índice de Eficiência"></canvas></div>
+      <div class="ols-stats" id="ols2_stats"></div>
+      <div class="ols-eq" id="ols2_eq">Calculando…</div>
+      <div class="ols-robust" id="ols2_robust"></div>
+      <div class="ols-interp" id="ols2_interp"></div>
+    </div>
+
+  </div><!-- /ols-grid -->
+
+  <!-- Interpretação consolidada -->
+  <details>
+    <summary>Interpretação Consolidada e Limitações Econométricas</summary>
+    <div class="details-body">
+      <div class="exec-subhdr" style="margin-top:2px">O que os modelos mostram</div>
+      <p class="exec-para">As duas regressões isolam a relação central do trabalho: <strong>a eficiência operacional (EF, Cost-to-Income) como variável explicativa unificada</strong> de rentabilidade (ROE) e de uso de capital (RAROC). O coeficiente &beta; é <strong>negativo e estatisticamente significativo</strong> em todas as especificações &mdash; quanto menor o índice de eficiência (menos despesa por unidade de receita), maior o retorno &mdash;, padrão consistente com a literatura de banking (Berger &amp; Mester, 1997).</p>
+      <div class="ic-box"><strong>Magnitude (Efeitos Fixos, base recomendada):</strong> isolando a heterogeneidade de cada banco, cada &minus;1 p.p. no índice de eficiência associa-se a cerca de <strong>+0,65 p.p. de ROE</strong> (&beta; = &minus;0,648; R&sup2;<sub>within</sub> &asymp; 0,46) e <strong>+1,02 p.p. de RAROC</strong> (&beta; = &minus;1,016). A sensibilidade <strong>mais que dobra</strong> no capital regulatório (RAROC) frente ao patrimônio contábil (ROE): o ganho de eficiência se amplifica quando medido sobre o capital exigido por Basileia.</div>
+      <div class="ic-box ic-key"><strong>Robustez (o ponto que mais qualifica a tese):</strong> ao remover o Nubank, o efeito sobre o <strong>ROE praticamente não se altera</strong> (&beta; de &minus;0,343 para &minus;0,336; R&sup2; de 0,42 para 0,38) &mdash; a relação eficiência&rarr;rentabilidade não depende do outlier digital e se sustenta entre os incumbentes. Já no <strong>RAROC o Nubank tem peso real</strong>: sem ele, &beta; cai de &minus;1,07 para &minus;0,31 e o R&sup2; recua de 0,58 para 0,27. <em>Leitura honesta:</em> a eficiência explica rentabilidade de forma generalizada; seu impacto sobre o retorno do capital regulatório é fortemente alavancado pelo modelo capital-light do Nubank.</div>
+
+      <div class="exec-subhdr">Inferência, diagnóstico e limitações</div>
+      <ul class="ic-list">
+        <li><strong>Significância sob erros robustos.</strong> Com erros-padrão <strong>clusterizados por instituição</strong> (correção conservadora para painel com G = 5), o efeito sobre o ROE permanece significativo (t &asymp; &minus;3,6; p &asymp; 0,02). Sobre o RAROC torna-se marginal (t &asymp; &minus;2,4; p &asymp; 0,07) &mdash; coerente com a dependência do Nubank. <strong>Os erros clusterizados, exibidos nos cards de cada regressão, são a base de inferência adotada.</strong></li>
+        <li><strong>Autocorrelação tratada, não eliminada.</strong> O Pooled OLS tem Durbin-Watson baixo (&asymp; 0,42&ndash;0,53), sinal do componente de nível persistente por banco. A transformação <em>within</em> eleva o DW (&asymp; 0,6&ndash;0,75), reduzindo &mdash; mas não zerando &mdash; a autocorrelação serial; por isso a inferência se apoia nos erros clusterizados, que a absorvem por construção.</li>
+        <li><strong>Efeitos fixos &alpha;<sub>i</sub> revelam o &ldquo;piso estrutural&rdquo;.</strong> Os interceptos por instituição (ROE: Itaú &asymp; +50 p.p., Bradesco &asymp; +45, Caixa &asymp; +43, BB &asymp; +37, Nubank &asymp; +34) capturam o retorno não explicado pela eficiência &mdash; mix de carteira, funding, alavancagem. Dois bancos com a mesma EF podem ter rentabilidades distintas por fatores estruturais.</li>
+        <li><strong>Modelo univariado, por desenho.</strong> A especificação isola deliberadamente uma relação; omite Basileia, NPL e SELIC, que também afetam ROE/RAROC. O R&sup2; de 0,42&ndash;0,58 é forte para um único regressor &mdash; não deve ser lido como modelo preditivo completo.</li>
+        <li><strong>N &le; 80 (5 &times; 16), N efetivo variável.</strong> Poder estatístico moderado; os p-valores usam a <strong>distribuição t exata</strong> (beta incompleta), não aproximação normal &mdash; apropriado para esse tamanho de amostra.</li>
+        <li><strong>Quebra IFRS 9 (1T25).</strong> A Res. CMN 4.966/21 altera o provisionamento a partir de jan/2025; séries pré e pós-marco não são plenamente comparáveis, e parte da variância de 2025 reflete a mudança de critério, não desempenho operacional.</li>
+        <li><strong>Como auditar interativamente.</strong> Use <em>Modelo Econométrico &rarr; Efeitos Fixos</em> para o &beta; intra-grupo; o seletor de <em>Instituições</em> para rodar sem o Nubank e replicar o teste de robustez; e o de <em>Horizonte</em> para checar a estabilidade do coeficiente pré e pós-IFRS 9.</li>
+      </ul>
+    </div>
+  </details>
+    </div>
+  </details>
+
+  <details class="card diag-details">
+    <summary>Dados Trimestrais de Suporte — Basileia e ROE por Instituição</summary>
+    <div class="tbl-wrap"><table><thead id="rr-thead"></thead><tbody id="rr-tbody"></tbody></table></div>
+  </details>
+
+</section>
+</section>
+
+<section id="matrizes">
+  <div class="sec-hdr">
+    <h2>Estratégia de Precificação de Risco</h2>
+    <span class="sec-badge">RISCO × MARGEM</span>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-title">Dispersão: NIM (Net Interest Margin) vs. NPL (Non-Performing Loan) — <span id="v1-lbl">Histórico Completo</span></div>
+    <div class="scatter-view"><canvas id="v1_chart" role="img" aria-label="Gráfico de dispersão do NIM versus NPL por instituição, no período selecionado"></canvas></div>
+    <p id="v1-ref" style="font-size:10.5px;color:var(--light);margin-top:8px"></p>
+  </div>
+  <details class="diagnostic-card diag-details">
+    <summary>Diagnóstico Automático — <span id="v1-diag-lbl">Histórico Completo</span></summary>
+    <div id="v1-diag"></div>
+  </details>
+
+  <!-- Regressão 3 (NIM ~ NPL) recolhível sob a Visão 1 -->
+  <div class="sec-hdr" style="padding-bottom:0;margin-bottom:16px;min-height:2px"></div>
+  <details ontoggle="if(this.open) olsUpdate()">
+    <summary style="font-size:13px;text-transform:uppercase;letter-spacing:.8px;padding:16px 18px">Precificação de Risco: A Correlação entre Margem e Inadimplência</summary>
+    <div class="details-body">
+      <div class="eco-note">
+        <strong>Abordagem:</strong> Análise econométrica via Painel de Efeitos Fixos: isola a heterogeneidade institucional para mensurar a sensibilidade da margem financeira (NIM) ante variações no risco de crédito (NPL), depurando o componente de precificação baseada em risco (risk-based pricing).
+      </div>
+      <div class="ols-sel-wrap" style="margin-bottom:12px">
+        <label class="ols-sel-lbl" for="ols-model-matrizes">Modelo Econométrico</label>
+        <select id="ols-model-matrizes" class="ols-sel" onchange="syncModel(this.value)">
+          <option value="pooled">OLS Simples (Pooled)</option>
+          <option value="fe">Efeitos Fixos (Within)</option>
+        </select>
+      </div>
+      <div class="ols-grid" style="align-items:start">
+        <div class="ols-card">
+          <div class="ols-card-title">Regressão 3 — Qualidade da Margem</div>
+          <div class="ols-card-subtitle">NIM Anualizado = α + β · NPL</div>
+          <div class="ols-legend" id="ols3_leg"></div>
+          <div class="ols-chart-wrap"><canvas id="ols3_chart" role="img" aria-label="Regressão linear do NIM anualizado em função do NPL"></canvas></div>
+          <div class="ols-stats" id="ols3_stats"></div>
+          <div class="ols-eq" id="ols3_eq">Calculando…</div>
+          <div class="ols-robust" id="ols3_robust"></div>
+        </div>
+        <div class="ols-interp" id="ols3_interp"></div>
+      </div>
+      <details style="margin-top:14px">
+        <summary>Interpretação Consolidada e Limitações Econométricas</summary>
+        <div class="details-body">
+          <div class="exec-subhdr" style="margin-top:2px">O que os modelos mostram</div>
+          <p class="exec-para">A regressão testa se a margem financeira (NIM) <strong>precifica</strong> o risco de crédito (NPL). Na amostra completa, &beta; é <strong>positivo</strong> (+1,56 p.p. de NIM por +1 p.p. de NPL no Pooled; +1,21 no FE) &mdash; coerente com <em>risk-based pricing</em> &mdash;, mas o ajuste é fraco (R&sup2; = 6,9%).</p>
+          <div class="ic-box"><strong>Magnitude (Efeitos Fixos, base recomendada):</strong> no FE, cada +1 p.p. de NPL associa-se a <strong>+1,21 p.p. de NIM</strong> (R&sup2;<sub>within</sub> = 15,8%): margens mais altas acompanham carteiras mais arriscadas, o NIM atuando como colchão de absorção do custo de crédito.</div>
+          <div class="ic-box ic-key"><strong>Robustez (o ponto que mais qualifica a leitura):</strong> o sinal positivo é <strong>inteiramente conduzido pelo Nubank</strong> (NIM &asymp; 42% com NPL elevado). Ao remover a fintech, o sinal <strong>se inverte entre os incumbentes</strong>: &beta; passa a <strong>&minus;0,76 p.p.</strong> (Pooled) e o R&sup2; salta para <strong>49%</strong> &mdash; entre bancos tradicionais, mais inadimplência <em>corrói</em> a margem, não a remunera. <em>Leitura honesta:</em> a precificação de risco via margem é um fenômeno do modelo digital, não uma regra geral do sistema.</div>
+          <div class="exec-subhdr">Inferência, diagnóstico e limitações</div>
+          <ul class="ic-list"><li><strong>Significância sob erros robustos.</strong> A correlação NIM&ndash;NPL <strong>não sobrevive à inferência clusterizada</strong> (p<sub>cluster</sub> &asymp; 0,51 na amostra completa; &asymp; 0,13 sem Nubank, com G = 5) &mdash; é uma associação descritiva, não um efeito estatisticamente robusto.</li><li><strong>Autocorrelação.</strong> Durbin-Watson severo no Pooled (&asymp; 0,13); o <em>within</em> eleva para &asymp; 0,73, reduzindo &mdash; sem zerar &mdash; a autocorrelação serial; a inferência se apoia nos erros clusterizados.</li><li><strong>Dependência do outlier.</strong> A inversão de sinal ao excluir o Nubank é o fato central: a leitura de margem muda de “remunera risco” (com fintech) para “risco comprime margem” (incumbentes).</li><li><strong>Modelo univariado, N &le; 80.</strong> Omite Basileia, RWA e mix de carteira; p-valores via distribuição t exata (beta incompleta).</li><li><strong>Quebra IFRS 9 (1T25).</strong> Como o NPL é o eixo X, parte da variação de 2025 reflete a mudança de critério da Res. 4.966, não deterioração real &mdash; leia os dois regimes separadamente.</li><li><strong>Como auditar.</strong> Use o filtro de <em>Instituições &rarr; Públicos + Privados</em> (sem Nubank) para ver a inversão do &beta; e o salto do R&sup2; em tempo real.</li></ul>
+        </div>
+      </details>
+    </div>
+  </details>
+
+  <details class="card diag-details">
+    <summary>Dados Trimestrais de Suporte — NIM e NPL por Instituição</summary>
+    <div class="tbl-wrap"><table><thead id="v1-thead"></thead><tbody id="v1-tbody"></tbody></table></div>
+  </details>
+</section>
+
+<section id="view2">
+  <div class="sec-hdr">
+    <h2>Dinâmica de Sensibilidade Operacional</h2>
+    <span class="sec-badge">EFICIÊNCIA × RISCO</span>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-title">Dispersão: Índice de Eficiência (Cost-to-Income) vs. NPL (Non-Performing Loan) — <span id="v2-lbl">Histórico Completo</span></div>
+    <div class="scatter-view"><canvas id="v2_chart" role="img" aria-label="Gráfico de dispersão do Índice de Eficiência versus NPL por instituição, no período selecionado"></canvas></div>
+    <p id="v2-ref" style="font-size:10.5px;color:var(--light);margin-top:8px"></p>
+  </div>
+  <details class="diagnostic-card diag-details">
+    <summary>Diagnóstico Automático — <span id="v2-diag-lbl">Histórico Completo</span></summary>
+    <div id="v2-diag"></div>
+  </details>
+
+  <!-- Regressão 4 (Eficiência ~ NPL) recolhível sob a Visão 2 -->
+  <div class="sec-hdr" style="padding-bottom:0;margin-bottom:16px;min-height:2px"></div>
+  <details ontoggle="if(this.open) olsUpdate()">
+    <summary style="font-size:13px;text-transform:uppercase;letter-spacing:.8px;padding:16px 18px">Sensibilidade Operacional: O Custo Oculto do Risco</summary>
+    <div class="details-body">
+      <div class="eco-note">
+        <strong>Abordagem:</strong> Análise econométrica via Painel de Efeitos Fixos: isola a heterogeneidade institucional para mensurar o impacto direto da inadimplência (NPL) sobre a eficiência operacional (EF), depurando custos estruturais recorrentes.
+      </div>
+      <div class="ols-sel-wrap" style="margin-bottom:12px">
+        <label class="ols-sel-lbl" for="ols-model-view2">Modelo Econométrico</label>
+        <select id="ols-model-view2" class="ols-sel" onchange="syncModel(this.value)">
+          <option value="pooled">OLS Simples (Pooled)</option>
+          <option value="fe">Efeitos Fixos (Within)</option>
+        </select>
+      </div>
+      <div class="ols-grid" style="align-items:start">
+        <div class="ols-card">
+          <div class="ols-card-title">Regressão 4 — Sensibilidade Operacional</div>
+          <div class="ols-card-subtitle">Índice de Eficiência (Cost-to-Income) = α + β · NPL</div>
+          <div class="ols-legend" id="ols4_leg"></div>
+          <div class="ols-chart-wrap"><canvas id="ols4_chart" role="img" aria-label="Regressão linear do Índice de Eficiência em função do NPL"></canvas></div>
+          <div class="ols-stats" id="ols4_stats"></div>
+          <div class="ols-eq" id="ols4_eq">Calculando…</div>
+          <div class="ols-robust" id="ols4_robust"></div>
+        </div>
+        <div class="ols-interp" id="ols4_interp"></div>
+      </div>
+      <details style="margin-top:14px">
+        <summary>Interpretação Consolidada e Limitações Econométricas</summary>
+        <div class="details-body">
+          <div class="exec-subhdr" style="margin-top:2px">O que os modelos mostram</div>
+          <p class="exec-para">Testa o <strong>“efeito tesoura”</strong>: se a deterioração da carteira (NPL) caminha com a eficiência operacional (EF). Na amostra completa <strong>praticamente não há relação</strong> (&beta; = &minus;0,34 p.p.; R&sup2; = 0,4%; p = 0,60). Lembrete: no índice de eficiência, <em>menor é melhor</em>.</p>
+          <div class="ic-box"><strong>Magnitude (Efeitos Fixos, base recomendada):</strong> no FE, &beta; = <strong>&minus;1,08 p.p.</strong> (R&sup2;<sub>within</sub> = 8,5%) &mdash; dentro de um mesmo banco, trimestres de NPL mais alto vêm com EF ligeiramente menor; efeito de composição/escala que merece cautela na leitura.</div>
+          <div class="ic-box ic-key"><strong>Robustez (o ponto que mais qualifica a leitura):</strong> removendo o Nubank, o sinal <strong>se inverte para positivo</strong> entre os incumbentes (&beta; = <strong>+1,69 p.p.</strong>; R&sup2; = 14,6%; p = 0,002): mais inadimplência &rarr; <strong>pior eficiência</strong>, via provisões e custos de recuperação que pressionam a relação custo/receita. A “tesoura” é um fenômeno dos tradicionais, diluído quando o Nubank (eficiente, NPL moderado) entra na amostra.</div>
+          <div class="exec-subhdr">Inferência, diagnóstico e limitações</div>
+          <ul class="ic-list"><li><strong>Significância sob erros robustos.</strong> É a <strong>mais frágil das três matrizes</strong>: não é robusta sob cluster em nenhum recorte (p<sub>cluster</sub> &asymp; 0,88 com todos; &asymp; 0,19 sem Nubank).</li><li><strong>Autocorrelação.</strong> DW &asymp; 0,28 no Pooled e &asymp; 1,20 no FE &mdash; o within aqui é o que mais aproxima de 2,0 entre as matrizes, mas ainda não o atinge.</li><li><strong>Direção contraintuitiva na amostra cheia.</strong> O &beta; agregado negativo (EF cai quando NPL sobe) é artefato de composição do Nubank; o sinal economicamente esperado (+) só aparece entre incumbentes.</li><li><strong>Modelo univariado, N &le; 80.</strong> Omite SELIC, mix de carteira e o ciclo de crédito, que afetam EF e NPL simultaneamente.</li><li><strong>Quebra IFRS 9 (1T25).</strong> O reconhecimento antecipado de perdas (4.966) eleva o NPL de 2025 sem piora operacional equivalente &mdash; trate pré e pós-marco como regimes distintos.</li><li><strong>Como auditar.</strong> Filtre <em>Instituições &rarr; Públicos + Privados</em> e observe o &beta; mudar de sinal; alterne <em>Modelo &rarr; Efeitos Fixos</em> para a sensibilidade intra-banco.</li></ul>
+        </div>
+      </details>
+    </div>
+  </details>
+
+  <details class="card diag-details">
+    <summary>Dados Trimestrais de Suporte — Eficiência e NPL por Instituição</summary>
+    <div class="tbl-wrap"><table><thead id="v2-thead"></thead><tbody id="v2-tbody"></tbody></table></div>
+  </details>
+</section>
+
+<section id="view3">
+  <div class="sec-hdr">
+    <h2>Otimização de Capital Ajustado</h2>
+    <span class="sec-badge">RETORNO × RISCO</span>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-title">Dispersão: RAROC (Risk-Adjust Return on Capital) vs. NPL (Non-Performing Loan) — <span id="v3-lbl">Histórico Completo</span></div>
+    <div class="scatter-view"><canvas id="v3_chart" role="img" aria-label="Gráfico de dispersão do RAROC versus NPL por instituição, no período selecionado"></canvas></div>
+    <p id="v3-ref" style="font-size:10.5px;color:var(--light);margin-top:8px"></p>
+  </div>
+  <details class="diagnostic-card diag-details">
+    <summary>Diagnóstico Automático — <span id="v3-diag-lbl">Histórico Completo</span></summary>
+    <div id="v3-diag"></div>
+  </details>
+
+  <!-- Regressão 5 (RAROC ~ NPL) recolhível sob a Visão 3 -->
+  <div class="sec-hdr" style="padding-bottom:0;margin-bottom:16px;min-height:2px"></div>
+  <details ontoggle="if(this.open) olsUpdate()">
+    <summary style="font-size:13px;text-transform:uppercase;letter-spacing:.8px;padding:16px 18px">Motor do Retorno Ajustado: O Impacto da Inadimplência</summary>
+    <div class="details-body">
+      <div class="eco-note">
+        <strong>Abordagem:</strong> Análise econométrica via Painel de Efeitos Fixos: isola a heterogeneidade institucional para mensurar a penalidade marginal do risco de crédito (NPL) sobre a rentabilidade ajustada ao risco (RAROC), depurando o capital regulatório alocado.
+      </div>
+      <div class="ols-sel-wrap" style="margin-bottom:12px">
+        <label class="ols-sel-lbl" for="ols-model-view3">Modelo Econométrico</label>
+        <select id="ols-model-view3" class="ols-sel" onchange="syncModel(this.value)">
+          <option value="pooled">OLS Simples (Pooled)</option>
+          <option value="fe">Efeitos Fixos (Within)</option>
+        </select>
+      </div>
+      <div class="ols-grid" style="align-items:start">
+        <div class="ols-card">
+          <div class="ols-card-title">Regressão 5 — Motor do Retorno Ajustado</div>
+          <div class="ols-card-subtitle">RAROC (Retorno Ajustado ao Risco) Anualizado = α + β · NPL</div>
+          <div class="ols-legend" id="ols5_leg"></div>
+          <div class="ols-chart-wrap"><canvas id="ols5_chart" role="img" aria-label="Regressão linear do RAROC anualizado em função do NPL"></canvas></div>
+          <div class="ols-stats" id="ols5_stats"></div>
+          <div class="ols-eq" id="ols5_eq">Calculando…</div>
+          <div class="ols-robust" id="ols5_robust"></div>
+        </div>
+        <div class="ols-interp" id="ols5_interp"></div>
+      </div>
+      <details style="margin-top:14px">
+        <summary>Interpretação Consolidada e Limitações Econométricas</summary>
+        <div class="details-body">
+          <div class="exec-subhdr" style="margin-top:2px">O que os modelos mostram</div>
+          <p class="exec-para">Testa a sensibilidade do <strong>retorno ajustado ao risco (RAROC)</strong> à inadimplência (NPL) &mdash; a <strong>relação inversa</strong> que a tese prevê. Na amostra completa, porém, &beta; sai <strong>positivo</strong> (+1,36 p.p.; R&sup2; = 2,8%), uma relação atípica conduzida pela fintech.</p>
+          <div class="ic-box"><strong>Magnitude (Efeitos Fixos, base recomendada):</strong> no FE, &beta; = <strong>+1,87 p.p.</strong> (R&sup2;<sub>within</sub> = 8,6%) na amostra completa &mdash; mas esse sinal é dominado pelo Nubank, que combina NPL alto e RAROC altíssimo (modelo capital-light).</div>
+          <div class="ic-box ic-key"><strong>Robustez (o ponto que mais qualifica a leitura):</strong> é a <strong>relação mais forte e robusta do conjunto</strong> quando depurada do outlier. Removendo o Nubank, &beta; passa a <strong>&minus;2,24 p.p.</strong> (Pooled), com R&sup2; = <strong>69,8%</strong>, e <strong>permanece significativo até sob erros clusterizados</strong> (p<sub>cluster</sub> = <strong>0,001</strong>). Entre os bancos tradicionais, cada +1 p.p. de NPL penaliza o RAROC em ~2,2 p.p. &mdash; a <strong>tese da relação inversa se confirma com força</strong>.</div>
+          <div class="exec-subhdr">Inferência, diagnóstico e limitações</div>
+          <ul class="ic-list"><li><strong>Significância sob erros robustos.</strong> Diferentemente das outras duas matrizes, ao excluir o Nubank o efeito <strong>permanece altamente significativo sob cluster</strong> (p<sub>cluster</sub> = 0,001) &mdash; é a relação mais defensável do painel. Na amostra completa, o sinal positivo não é robusto (p<sub>cluster</sub> &asymp; 0,69).</li><li><strong>Autocorrelação.</strong> DW &asymp; 0,07 no Pooled (severo) e &asymp; 0,26 no FE; por isso a inferência se apoia nos erros clusterizados, que absorvem a correlação serial intra-banco.</li><li><strong>O Nubank mascara a relação.</strong> NPL alto + RAROC altíssimo puxam o &beta; agregado para o positivo; é o caso em que a exclusão do outlier <strong>revela</strong> &mdash; e não apenas enfraquece &mdash; o efeito estrutural.</li><li><strong>RAROC como melhor termômetro.</strong> O efeito sobre o capital regulatório (RAROC) é mais nítido que sobre o patrimônio contábil, reforçando a leitura prudencial (Basileia III).</li><li><strong>Modelo univariado, N &le; 80; quebra IFRS 9 (1T25).</strong> Omite Basileia e SELIC; parte da variação de 2025 reflete a Res. 4.966, não desempenho.</li><li><strong>Como auditar.</strong> Filtre <em>Instituições &rarr; Públicos + Privados</em>: o &beta; vira negativo, o R&sup2; salta para ~70% e o p clusterizado cai para ~0,001 &mdash; o teste de robustez mais importante da tese.</li></ul>
+        </div>
+      </details>
+    </div>
+  </details>
+
+  <details class="card diag-details">
+    <summary>Dados Trimestrais de Suporte — RAROC e NPL por Instituição</summary>
+    <div class="tbl-wrap"><table><thead id="v3-thead"></thead><tbody id="v3-tbody"></tbody></table></div>
+  </details>
+</section>
+
+<section id="indicadores">
+  <div class="sec-hdr" style="padding-bottom:0;margin-bottom:16px;min-height:2px"></div>
+  <details ontoggle="if(this.open) updateAll(false)">
+    <summary style="padding:14px 18px">
+      <span style="display:flex;flex-direction:column;gap:3px">
+        <span style="font-size:13px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.8px">Diagnóstico de Performance: Análise Granular por Indicador</span>
+        <span style="font-size:11px;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0">Monitoramento do desempenho institucional sob múltiplos horizontes temporais e métricas de controle</span>
+      </span>
+    </summary>
+    <div class="details-body">
+      <div class="ols-sel-wrap" style="margin-bottom:14px">
+        <label class="ols-sel-lbl" for="sel-ind">Indicador</label>
+        <select id="sel-ind" class="ols-sel" onchange="updateAll(false)">
+          <option value="roe">ROE — Return on Equity (anualizado)</option>
+          <option value="ef">Índice de Eficiência (Cost-to-Income)</option>
+          <option value="npl">NPL — Inadimplência &gt; 90 dias</option>
+          <option value="bas">Índice de Basileia (Solvência)</option>
+          <option value="lcr">Índice de Liquidez (LCR)</option>
+          <option value="nim">NIM — Net Interest Margin (anualizado)</option>
+          <option value="raroc">RAROC (Retorno Ajustado ao Risco)</option>
+        </select>
+      </div>
+      <div class="note" id="ind-note"></div>
+      <div class="g2" style="margin-bottom:14px">
+        <div class="card">
+          <div class="card-title" id="lbl-ts">Evolução Temporal</div>
+          <div class="ch"><canvas id="ts_chart" role="img" aria-label="Gráfico de linha da evolução temporal trimestral do indicador selecionado por instituição"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title" id="lbl-avg">Comparativo de Médias</div>
+          <div class="ch"><canvas id="avg_chart" role="img" aria-label="Gráfico de barras do comparativo de médias do indicador selecionado por instituição"></canvas></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title">Médias Consolidadas no Período Selecionado — <span id="cons-table-lbl">Histórico Completo</span></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>Instituição</th>
+              <th>ROE Anual.</th><th>Índice de Eficiência (Cost-to-Income)</th><th>NPL</th>
+              <th>Índice de Basileia (Solvência)</th><th>Índice de Liquidez (LCR)</th><th>NIM Anual.</th><th>RAROC (Retorno Ajustado ao Risco)</th>
+            </tr></thead>
+            <tbody id="cons-tbody"></tbody>
+          </table>
+        </div>
+        <p style="font-size:10.5px;color:var(--light);margin-top:8px">ROE e RAROC automaticamente anualizados com base na janela de tempo ativa. n/d = dado não disponível.</p>
+      </div>
+      <details class="card diag-details">
+        <summary>Estatísticas Descritivas do Indicador Selecionado — <span id="stats-lbl">Histórico Completo</span></summary>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>Instituição</th>
+              <th>Média</th><th>Mediana</th><th>Mínimo</th><th>Máximo</th><th>Desvio Padrão</th><th>n</th>
+            </tr></thead>
+            <tbody id="stats-tbody"></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </details>
+</section>
+
+<div class="sec-hdr">
+  <h2>Suporte e Auditoria</h2>
+  <span class="sec-badge">TRANSPARÊNCIA</span>
+</div>
+<p style="font-size:12px;color:var(--muted);margin:-8px 0 18px">Memória de cálculo, fontes, validação dos dados e fatos que sustentam cada número deste painel.</p>
+
+<details id="exec-details" style="margin-bottom:10px">
+    <summary style="font-size:13px;text-transform:uppercase;letter-spacing:.8px;padding:16px 18px">Resumo Executivo</summary>
+    <div class="details-body">
+      <div class="exec-pack">
+
+        <div class="exec-syn"><strong>SÍNTESE</strong> &middot; Indicadores agregados &middot; 1T22&ndash;4T25 &middot; calculados da base bruta pelo motor do painel.</div>
+
+        <div class="card-title" style="margin-bottom:8px">Matriz de Performance &mdash; Indicadores Consolidados por Instituição</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>Instituição</th><th>ROE</th><th>&sigma;(ROE)</th><th>RAROC</th><th>NIM</th><th>Eficiência</th>
+              <th>NPL&gt;90<br><span style="font-weight:400;font-size:9px;color:#cdb88f">22&ndash;24</span></th>
+              <th>NPL&gt;90<br><span style="font-weight:400;font-size:9px;color:#cdb88f">2025&middot;4.966</span></th>
+              <th>Basileia</th><th>LCR</th>
+            </tr></thead>
+            <tbody>
+              <tr><td><span class="dot" style="background:#820AD1"></span>Nubank</td><td>23,7%</td><td>10,7 p.p.</td><td>64,1%</td><td>42,0%</td><td>20,7%</td><td>5,2%</td><td>9,4%</td><td>16,9%</td><td class="na">n/d</td></tr>
+              <tr><td><span class="dot" style="background:#FF6200"></span>Itaú Unibanco</td><td>21,2%</td><td>1,0 p.p.</td><td>23,5%</td><td>7,8%</td><td>44,1%</td><td>1,2%</td><td>3,7%</td><td>16,6%</td><td>1,89x</td></tr>
+              <tr><td><span class="dot" style="background:#E8B000"></span>Banco do Brasil</td><td>18,0%</td><td>4,5 p.p.</td><td>17,4%</td><td>8,3%</td><td>28,9%</td><td>2,4%</td><td>7,5%</td><td>15,5%</td><td>1,88x</td></tr>
+              <tr><td><span class="dot" style="background:#CC0000"></span>Bradesco</td><td>12,6%</td><td>3,5 p.p.</td><td>13,2%</td><td>7,2%</td><td>49,8%</td><td>4,5%</td><td>5,7%</td><td>15,5%</td><td>1,64x</td></tr>
+              <tr><td><span class="dot" style="background:#0072BC"></span>Caixa Econômica</td><td>9,3%</td><td>2,1 p.p.</td><td>9,3%</td><td>2,2%</td><td>52,6%</td><td>7,2%</td><td>6,2%</td><td>17,1%</td><td>2,15x</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">NPL em <strong>dois regimes metodológicos</strong>: 1T22&ndash;4T24 (Res. CMN 2.682) e 1T25&ndash;4T25 (Res. CMN 4.966 / IFRS 9). A reclassificação de 2025 eleva o NPL reportado <strong>sem deterioração equivalente de carteira</strong> &mdash; comparações que cruzam jan/25 exigem essa ressalva. <strong>Solvência:</strong> todas as instituições operam confortavelmente acima do mínimo regulatório de Basileia (10,5%).</div>
+
+        <div class="exec-subhdr">Diagnóstico Estratégico por Instituição &mdash; o &ldquo;porquê&rdquo; por trás dos dados</div>
+
+        <div class="exec-diag" style="--dc:#820AD1">
+          <h5><span class="ed-num">1</span>Nubank &mdash; <span class="ed-tag">o disruptor que já ultrapassou o benchmark</span></h5>
+          <p>Com ROE agregado de <strong>23,7%</strong>, o Nubank supera o Itaú no período &mdash; mas com volatilidade dez vezes maior (&sigma; de 10,7 p.p. vs. 1,0 p.p.), refletindo a trajetória de maturação: o ROE anual sai de 4,5% em 2022 para 29,7% em 2025, enquanto a eficiência cai de 34,1% para 13,2%. O dado decisivo é o <strong>RAROC de 64,1%</strong>: o modelo capital-light converte cada real de Patrimônio de Referência em quase o triplo do retorno ajustado a risco do Itaú. O banco não foge do risco &mdash; carrega o pior NPL privado (9,4% em 2025) &mdash; ele o <strong>internaliza via NIM de 42%</strong>, que funciona como colchão estatístico de absorção de perdas. <em>Tese: motor de precificação de crédito, não apenas fintech de custo baixo.</em></p>
+        </div>
+
+        <div class="exec-diag" style="--dc:#FF6200">
+          <h5><span class="ed-num">2</span>Itaú Unibanco &mdash; <span class="ed-tag">o benchmark de resiliência</span></h5>
+          <p>ROE de <strong>21,2%</strong> com o <strong>menor desvio-padrão do sistema</strong> (1,0 p.p.) e o melhor NPL da amostra em ambos os regimes (1,2% pré-4.966; 3,7% pós). A eficiência de 44,1% é o teto estrutural do modelo incumbente: melhora gradual (46,5%&rarr;43,8% entre 2022 e 2025), mas permanece mais de duas vezes o patamar do Nubank. O Itaú demonstra que subscrição disciplinada e precificação baseada em risco protegem a margem; seu desafio não é rentabilidade, é a <strong>escalabilidade marginal de uma base de custos legada</strong>.</p>
+        </div>
+
+        <div class="exec-diag" style="--dc:#E8B000">
+          <h5><span class="ed-num">3</span>Banco do Brasil &mdash; <span class="ed-tag">o híbrido eficiente exposto ao ciclo</span></h5>
+          <p>Melhor eficiência entre os tradicionais (<strong>28,9%</strong>) e ROE de 18,0% no agregado &mdash; mas a série de 2025 expõe a fragilidade cíclica: o ROE despenca de ~20,5% (2022&ndash;24) para 11,1%, com NPL ponderado saltando a 7,5% sob o duplo efeito da deterioração agro/PF e do reconhecimento antecipado de perdas da Res. 4.966. O BB prova que escala não é inimiga da eficiência; prova também que <strong>eficiência operacional não imuniza contra concentração setorial de carteira</strong>.</p>
+        </div>
+
+        <div class="exec-diag" style="--dc:#CC0000">
+          <h5><span class="ed-num">4</span>Bradesco &mdash; <span class="ed-tag">turnaround mensurável em curso</span></h5>
+          <p>O choque do 4T22 (provisionamento integral do caso Americanas, lucro recorrente de R$ 1,6 bi) abriu o &ldquo;efeito tesoura&rdquo;: eficiência de 49,8% somada a NPL de 4,5&ndash;5,7% comprimiu o ROE a 12,6% no agregado. A recuperação, porém, é visível e quantificável na própria base: <strong>ROE anual de 10,2% (2023) para 14,6% (2025)</strong> e eficiência de 54,1% para 44,8%. O diagnóstico não é estagnação &mdash; é reconstrução de margem em ritmo ainda insuficiente para fechar o gap frente ao Itaú.</p>
+        </div>
+
+        <div class="exec-diag" style="--dc:#0072BC">
+          <h5><span class="ed-num">5</span>Caixa Econômica &mdash; <span class="ed-tag">a âncora de liquidez do sistema</span></h5>
+          <p>ROE de 9,3% e a maior eficiência da amostra (52,6%) &mdash; mas julgá-la pela régua privada é erro de categoria. A Caixa opera com o <strong>maior LCR (2,15x</strong>, o dobro do mínimo regulatório), Basileia de 17,1% e NIM de 2,2% compatível com carteira majoritariamente habitacional colateralizada. Seu NPL é o único que <strong>melhora na transição metodológica (7,2%&rarr;6,2%)</strong>, sinal de carteira garantida com baixa perda esperada. O retorno baixo é o preço explícito do mandato social e da função estabilizadora de balanço em crises.</p>
+        </div>
+
+        <div class="exec-subhdr">Validação Econométrica &mdash; a eficiência como driver causal de valor</div>
+        <p class="exec-para">A regressão em painel (n = 80; 5 instituições &times; 16 trimestres) confirma a hipótese central: o coeficiente da Eficiência é <strong>negativo e economicamente relevante</strong> nos dois modelos. No Pooled OLS, &beta; = <strong>&minus;0,34</strong> sobre o ROE (R² = 0,42) e &beta; = <strong>&minus;1,07</strong> sobre o RAROC (R² = 0,58) &mdash; cada ponto percentual a menos no índice de eficiência associa-se a +0,34 p.p. de ROE e +1,07 p.p. de RAROC anualizados. Sob <strong>Efeitos Fixos</strong>, que expurga a heterogeneidade institucional e a autocorrelação de nível (DW &asymp; 0,40 no Pooled), o efeito intra-banco sobre o ROE se intensifica para &beta; = <strong>&minus;0,65</strong>: mesmo dentro de uma mesma instituição, ganhar eficiência converte-se em retorno.</p>
+        <p class="exec-para">Complementarmente, a correlação positiva entre NIM e NPL (<strong>+0,26</strong> no painel agrupado) sustenta a leitura de <strong>precificação de risco</strong>: margens mais altas acompanham carteiras mais arriscadas, validando o NIM como mecanismo de absorção &mdash; e não de fuga &mdash; do custo de crédito.</p>
+
+        <div class="exec-concl">
+          <div class="ec-title">Conclusão &mdash; a tese em uma sentença</div>
+          <p>Os dados tangibilizam a coexistência de <strong>dois regimes de criação de valor</strong> no sistema bancário brasileiro: o regime de <strong>custos estruturais</strong> dos incumbentes &mdash; onde a rentabilidade nasce de escala, subscrição disciplinada e funding barato &mdash; e o regime de <strong>custos marginais</strong> do modelo digital, onde a eficiência operacional (EF de 20,7% vs. 44&ndash;53% dos tradicionais) é a própria vantagem competitiva.</p>
+          <p>O diferencial de retorno entre eles não é acidente amostral: é a <strong>elasticidade da rentabilidade à eficiência</strong>, medida em &beta; = &minus;0,65 (Efeitos Fixos) e amplificada no uso do capital (&beta; = &minus;1,07 sobre o RAROC). A eficiência é o grau de liberdade que permite à instituição absorver o custo do risco &mdash; via NIM elevado no caso digital, via NPL baixo no caso incumbente &mdash; sem comprometer o retorno ajustado ao capital. <strong>O desempenho de um banco, portanto, não é função do seu tamanho, mas da agilidade com que sua estrutura de custos lhe permite precificar risco.</strong></p>
+          <p class="ec-note"><strong>Ressalva metodológica:</strong> a Res. CMN 4.966/21 (IFRS 9) impõe quebra estrutural de série em jan/2025, e toda inferência temporal que cruza esse marco foi tratada sob regimes separados.</p>
+        </div>
+
+      </div>
+    </div>
+  </details>
+
+<section id="metodologia" style="margin-bottom:10px">
+  <details>
+    <summary style="font-size:13px;text-transform:uppercase;letter-spacing:.8px;padding:16px 18px">Fórmulas de Cálculo e Componentes Financeiras</summary>
+    <div class="details-body">
+      <div class="exec-syn"><strong>Transparência total &middot; base 100% bruta.</strong> Cada fórmula abaixo é aplicada em tempo real sobre 13 séries brutas (R$ milhões) &times; 5 instituições &times; 16 trimestres. Os cards 1&ndash;8 detalham os indicadores financeiros; os 9&ndash;16, o motor estatístico e econométrico.</div>
+      <div class="exec-subhdr">Indicadores Financeiros &mdash; Definições e Convenções</div>
+      <div class="method-grid">
+        <div class="method-card">
+          <h4>1. ROE — Return on Equity</h4>
+          <div class="mc-formula">ROE<sub>q</sub> = LL_Rec<sub>q</sub> / PL_Rec<sub>q</sub> &times; 4<br>ROE<sub>janela</sub> = &Sigma;LL / Média(PL) &times; (4/n)</div>
+          <div class="mc-body"><p><strong>Significado econômico:</strong> Rentabilidade gerada para cada unidade de capital próprio alocado — o principal indicador de retorno ao acionista.</p><p><strong>Por que Lucro Líquido Recorrente?</strong> O lucro contábil inclui itens não recorrentes (marcação a mercado de tesouraria, reversões de provisões, ajustes de participações, eventos extraordinários). O componente recorrente isola a capacidade operacional estrutural e torna a série comparável entre períodos.</p><p><strong>Por que Patrimônio Líquido Recorrente?</strong> O PL contábil é sensível a OCI e a hedges de fluxo de caixa. O PL Recorrente, divulgado nos press releases, expurga essas distorções, alinhando numerador e denominador na mesma base operacional.</p><p><strong>Convenção fluxo/estoque:</strong> o numerador é fluxo (soma-se na janela); o denominador é estoque (usa-se a média). O fator 4/n anualiza dinamicamente qualquer janela de n trimestres.</p></div>
+        </div>
+        <div class="method-card">
+          <h4>2. Índice de Eficiência (Cost-to-Income)</h4>
+          <div class="mc-formula">EF<sub>q</sub> = |Despesas Op.| / |Receitas Op.|<br>EF<sub>janela</sub> = média aritmética dos EF<sub>q</sub></div>
+          <div class="mc-body"><p><strong>Significado econômico:</strong> Fração da receita consumida por despesas estruturais. Quanto menor, mais eficiente.</p><p><strong>Componentes (por instituição):</strong> Despesas: Pessoal + Outras Despesas Administrativas (ou equivalentes para o Nubank). Receitas: Resultado Bruto da Intermediação Financeira + Serviços + Seguros/Previdência/Capitalização + Outras Receitas Operacionais.</p><p><strong>Por que valores absolutos?</strong> Despesas são reportadas com sinal negativo em parte das demonstrações; o módulo |&middot;| garante razão positiva e comparável independentemente da convenção de sinal da fonte.</p><p><strong>Não anualizado:</strong> razão entre dois fluxos do mesmo trimestre — o fator temporal cancela.</p></div>
+        </div>
+        <div class="method-card">
+          <h4>3. NPL — Inadimplência &gt; 90 dias</h4>
+          <div class="mc-formula">NPL<sub>q</sub> = NPL&gt;90<sub>q</sub> / Carteira Expandida<sub>q</sub><br>NPL<sub>janela</sub> = &Sigma;NPL&gt;90 / &Sigma;Carteira Expandida</div>
+          <div class="mc-body"><p><strong>Significado econômico:</strong> Percentual da carteira expandida em atraso superior a 90 dias — definição internacional (BIS) de Non-Performing Loan. Indicador central de risco de crédito.</p><p><strong>Agregação ponderada:</strong> em janelas multi-trimestre somam-se numerador e denominador antes da divisão — equivale a ponderar cada trimestre pelo tamanho da carteira, evitando que trimestres de carteira pequena distorçam a média.</p><p><strong>Quebra metodológica:</strong> a Res. CMN 4.966/21 (IFRS 9) altera os critérios de classificação a partir de 1T25; séries que cruzam esse marco devem ser lidas em dois regimes.</p><p><strong>Estoque, não anualizado.</strong> Escopo auto-derivado da disponibilidade dos dois componentes contábeis.</p></div>
+        </div>
+        <div class="method-card">
+          <h4>4. Índice de Basileia (Solvência)</h4>
+          <div class="mc-formula">Basileia<sub>q</sub> = PR<sub>q</sub> / RWA Total<sub>q</sub><br>Basileia<sub>janela</sub> = média aritmética</div>
+          <div class="mc-body"><p><strong>Significado econômico:</strong> Capital regulamentar disponível por unidade de ativo ponderado pelo risco — indicador central de solvência (Basileia III).</p><p><strong>Mínimo regulatório (BACEN):</strong> 10,5% (incluindo buffer de conservação de 2,5%). RWA = RWA<sub>CR</sub> (crédito) + RWA<sub>MP</sub> (mercado) + RWA<sub>OP</sub> (operacional).</p><p><strong>Não anualizado:</strong> razão entre dois estoques — posição patrimonial em ponto no tempo; a média aritmética é a estatística descritiva apropriada.</p></div>
+        </div>
+        <div class="method-card">
+          <h4>5. Índice de Liquidez (LCR)</h4>
+          <div class="mc-formula">LCR<sub>q</sub> = HQLA<sub>q</sub> / Saídas Líq. 30d<sub>q</sub><br>LCR<sub>janela</sub> = média aritmética</div>
+          <div class="mc-body"><p><strong>Significado econômico:</strong> Capacidade de suportar um estresse de liquidez de 30 dias com Ativos Líquidos de Alta Qualidade. Mínimo regulatório: 1,00x.</p><p><strong>Escopo:</strong> Bradesco, Itaú, BB e Caixa. O Nubank não divulga HQLA e saídas em formato compatível, por assimetrias de reporte entre conglomerados S1 e a estrutura digital-first — o motor de cobertura auto-derivada o exclui automaticamente deste indicador.</p></div>
+        </div>
+        <div class="method-card">
+          <h4>6. RAROC — Retorno Ajustado ao Risco (proxy)</h4>
+          <div class="mc-formula">RAROC<sub>q</sub> = LL_Rec<sub>q</sub> / PR<sub>q</sub> &times; 4<br>RAROC<sub>janela</sub> = &Sigma;LL / Média(PR) &times; (4/n)</div>
+          <div class="mc-body"><p><strong>Significado econômico:</strong> Retorno sobre o capital regulamentar exigido pelo BACEN — eficiência do uso do capital sob a ótica prudencial.</p><p><strong>Por que Patrimônio de Referência?</strong> O PR (Res. CMN 4.192/13) compõe Nível I + Nível II e exclui deduções regulatórias (intangíveis, DTA não qualificados). É a base real de absorção de perdas exigida pela regulação — alinha o denominador ao conceito de “capital em risco regulatório”, consistente com Basileia III.</p><p><strong>Anualização:</strong> mesma convenção do ROE (&Sigma; fluxo / média do estoque &times; 4/n).</p></div>
+        </div>
+        <div class="method-card">
+          <h4>7. NIM — Net Interest Margin</h4>
+          <div class="mc-formula">NIM<sub>q</sub> = MFB<sub>q</sub> / Carteira Expandida<sub>q</sub> &times; 4<br>NIM<sub>janela</sub> = &Sigma;MFB / Média(Carteira) &times; (4/n)</div>
+          <div class="mc-body"><p><strong>Significado econômico:</strong> Margem de juros gerada por unidade de carteira de crédito expandida — rentabilidade da intermediação financeira.</p><p><strong>Anualizado como ROE/RAROC:</strong> a MFB é fluxo trimestral e a carteira é estoque; o índice trimestral é &times;4 e, em janelas, aplica-se &Sigma; fluxo / média do estoque &times; 4/n.</p><p><strong>Denominador compartilhado com o NPL</strong> — o que permite a leitura conjunta NIM &times; NPL (Visão 1) como precificação de risco sobre a mesma base de carteira.</p></div>
+        </div>
+        <div class="method-card">
+          <h4>8. Regras Gerais do Motor de Cálculo</h4>
+          <div class="mc-formula">Fluxo/Estoque &rarr; &Sigma;num / Média(den) &times; (4/n)<br>Estoque/Estoque &rarr; média dos ratios<br>NPL &rarr; &Sigma;num / &Sigma;den (ponderado)</div>
+          <div class="mc-body"><p><strong>Base 100% bruta:</strong> nenhum ratio é digitado — todos os indicadores são derivados em tempo real de 13 séries brutas (R$ milhões) &times; 5 instituições &times; 16 trimestres, garantindo transparência e auditabilidade integral.</p><p><strong>Cobertura auto-derivada:</strong> uma instituição entra em um indicador apenas se possuir todos os componentes brutos no trimestre; valores ausentes (null) excluem o par numerador/denominador sem interromper a série.</p><p><strong>Anualização dinâmica:</strong> o fator 4/n se ajusta automaticamente a qualquer janela do filtro de horizonte (n = trimestres válidos), mantendo todos os indicadores de fluxo em base anual comparável.</p></div>
+        </div>
+      </div>
+      <div class="exec-subhdr">Fórmulas Estatísticas e Motor Econométrico</div>
+      <div class="method-grid">
+        <div class="method-card">
+          <h4>9. Estatísticas Descritivas</h4>
+          <div class="mc-formula">x̄ = &Sigma;x<sub>i</sub> / N &nbsp;&middot;&nbsp; &sigma; = &radic;[ &Sigma;(x<sub>i</sub> &minus; x̄)&sup2; / N ]<br>Mediana, Mín, Máx, N (válidos)</div>
+          <div class="mc-body"><p><strong>Base de cálculo:</strong> os ratios trimestrais individuais do indicador selecionado (ROE/RAROC/NIM já anualizados &times;4 por trimestre), com exclusão automática de valores nulos antes de qualquer estatística.</p><p><strong>Média e mediana:</strong> a média sintetiza o nível; a mediana, robusta a outliers, revela assimetrias — divergência grande entre as duas (caso Nubank em ROE) sinaliza trajetória não estacionária dentro da janela.</p><p><strong>Desvio-padrão populacional (÷N):</strong> adota-se a variância populacional, e não a amostral (÷N&minus;1), porque a janela analisada constitui o universo completo de interesse do estudo — os 16 trimestres não são amostra de uma população maior. O &sigma; é a medida de volatilidade usada na leitura de resiliência (ex.: &sigma;(ROE) Itaú = 1,0 p.p. vs. Nubank = 10,7 p.p.).</p><p><strong>Mín/Máx:</strong> amplitude da série — identifica os trimestres de estresse (ex.: 4T22 do Bradesco) e de pico.</p></div>
+        </div>
+        <div class="method-card">
+          <h4>10. Regressão Linear — OLS Pooled</h4>
+          <div class="mc-formula">y<sub>it</sub> = &alpha; + &beta;&middot;x<sub>it</sub> + &epsilon;<sub>it</sub><br>β̂ = S<sub>xy</sub>/S<sub>xx</sub> &nbsp;&middot;&nbsp; α̂ = ȳ &minus; β̂&middot;x̄</div>
+          <div class="mc-body"><p><strong>Especificação:</strong> painel empilhado (pooled) com até 80 observações (5 instituições &times; 16 trimestres), estimado por Mínimos Quadrados Ordinários. Modelos: ROE ~ EF e RAROC ~ EF (validação de causalidade); NIM ~ NPL, EF ~ NPL e RAROC ~ NPL (matrizes de risco).</p><p><strong>Momentos centrados:</strong> S<sub>xx</sub> = &Sigma;(x&minus;x̄)&sup2;, S<sub>xy</sub> = &Sigma;(x&minus;x̄)(y&minus;ȳ). O β̂ mede a variação esperada em y (p.p.) por +1 p.p. em x.</p><p><strong>Qualidade do ajuste:</strong> R&sup2; = 1 &minus; SQR/SQT, onde SQR = &Sigma;ε̂&sup2; (resíduos) e SQT = &Sigma;(y&minus;ȳ)&sup2; (total). R&sup2; ajustado = 1 &minus; (1&minus;R&sup2;)&middot;(n&minus;1)/(n&minus;2), que penaliza pelo grau de liberdade consumido.</p><p><strong>Limitação reconhecida:</strong> o Pooled ignora a heterogeneidade fixa entre instituições — origem do Durbin-Watson deprimido (&asymp; 0,40) — motivando o estimador de Efeitos Fixos (card 11) e os erros clusterizados (card 12).</p></div>
+        </div>
+        <div class="method-card">
+          <h4>11. Painel de Efeitos Fixos — Within</h4>
+          <div class="mc-formula">ỹ<sub>it</sub> = y<sub>it</sub> &minus; ȳ<sub>i</sub> &nbsp;&middot;&nbsp; x̃<sub>it</sub> = x<sub>it</sub> &minus; x̄<sub>i</sub><br>β̂<sub>w</sub> = &Sigma;x̃ỹ / &Sigma;x̃&sup2; &nbsp;&middot;&nbsp; α̂<sub>i</sub> = ȳ<sub>i</sub> &minus; β̂<sub>w</sub>&middot;x̄<sub>i</sub></div>
+          <div class="mc-body"><p><strong>Transformação within:</strong> subtrai-se de cada observação a média da própria instituição, absorvendo todo fator fixo no tempo (modelo de negócio, mix de carteira, escala) sem precisar observá-lo. O β̂<sub>w</sub> é a sensibilidade marginal intra-banco — depurada das diferenças estruturais entre instituições.</p><p><strong>R&sup2; within:</strong> 1 &minus; SQR<sub>w</sub>/SQT<sub>w</sub>, calculado sobre as séries demeanadas — mede quanto da variação dentro de cada banco o regressor explica.</p><p><strong>Graus de liberdade:</strong> gl = n &minus; G &minus; 1 (perdem-se G interceptos α̂<sub>i</sub> + 1 inclinação), com G = nº de instituições.</p><p><strong>Efeitos fixos recuperados:</strong> os α̂<sub>i</sub> são exibidos ranqueados — quantificam o “nível estrutural” de retorno de cada banco não explicado pela eficiência.</p><p><strong>Reta exibida:</strong> ancorada no centroide global (a = ȳ &minus; β̂<sub>w</sub>x̄), para visualizar a inclinação within sobre a nuvem pooled.</p></div>
+        </div>
+        <div class="method-card">
+          <h4>12. Erros-Padrão Robustos — Sanduíche</h4>
+          <div class="mc-formula">V̂(β̂) = (X&prime;X)<sup>&minus;1</sup> &middot; M &middot; (X&prime;X)<sup>&minus;1</sup><br>HC0: M = &Sigma;x<sub>i</sub>x<sub>i</sub>&prime;ε̂<sub>i</sub>&sup2; &nbsp;|&nbsp; Cluster: M = &Sigma;<sub>g</sub>(&Sigma;x<sub>i</sub>ε̂<sub>i</sub>)(&middot;)&prime;</div>
+          <div class="mc-body"><p><strong>White (HC0):</strong> corrige heterocedasticidade — variância do erro que muda com o nível do regressor (bancos com EF muito distinta têm dispersões de ROE distintas). gl = n&minus;2 (Pooled) ou n&minus;G&minus;1 (FE).</p><p><strong>Clusterizado por instituição:</strong> permite correlação serial arbitrária dos erros dentro de cada banco — corrige exatamente a autocorrelação que deprime o Durbin-Watson. Aplica correção de amostra finita c = [G/(G&minus;1)]&middot;[(n&minus;1)/(n&minus;k)] e usa gl = G&minus;1 (conservador, dado G = 5).</p><p><strong>Inferência recomendada:</strong> o erro clusterizado é tipicamente o mais conservador dos três; um β que permanece significativo sob cluster é robusto à crítica de pseudo-replicação do painel.</p><p><strong>Implementação:</strong> com k &le; 2 regressores, a álgebra (X&prime;X)<sup>&minus;1</sup>&middot;M&middot;(X&prime;X)<sup>&minus;1</sup> é resolvida em forma fechada, sem inversão numérica.</p></div>
+        </div>
+        <div class="method-card">
+          <h4>13. Testes de Hipótese — t, F e Significância</h4>
+          <div class="mc-formula">t = β̂ / SE(β̂) &nbsp;&middot;&nbsp; F = (SQT&minus;SQR)/(SQR/gl)<br>SE(β̂) = &radic;[s&sup2;/S<sub>xx</sub>] &nbsp;&middot;&nbsp; s&sup2; = SQR/gl</div>
+          <div class="mc-body"><p><strong>Teste t (bilateral):</strong> H&#8320;: β = 0. O p-valor vem da função beta incompleta regularizada: p = I<sub>&nu;/(&nu;+t&sup2;)</sub>(&nu;/2, ½), forma exata da distribuição t de Student com &nu; graus de liberdade — sem aproximação normal, relevante dado o n moderado.</p><p><strong>Teste F global:</strong> H&#8320;: o modelo não explica variação. Com 1 regressor, F = t&sup2;. p = 1 &minus; I<sub>&nu;&#8322;/(&nu;&#8322;+&nu;&#8321;F)</sub>(&nu;&#8322;/2, &nu;&#8321;/2).</p><p><strong>Implementação numérica:</strong> I<sub>x</sub>(a,b) via fração continuada (Lentz modificado) e ln &Gamma; via aproximação de Lanczos — precisão de dupla até |t| extremos.</p><p><strong>Escala de significância:</strong> *** p&lt;0,01 &middot; ** p&lt;0,05 &middot; * p&lt;0,10. SE do intercepto: SE(α̂) = &radic;[s&sup2;(1/n + x̄&sup2;/S<sub>xx</sub>)].</p></div>
+        </div>
+        <div class="method-card">
+          <h4>14. Diagnóstico de Resíduos — DW e Pearson</h4>
+          <div class="mc-formula">DW = &Sigma;<sub>t&ge;2</sub>(ε̂<sub>t</sub> &minus; ε̂<sub>t&minus;1</sub>)&sup2; / &Sigma;ε̂<sub>t</sub>&sup2;<br>r = S<sub>xy</sub> / &radic;(S<sub>xx</sub>&middot;S<sub>yy</sub>)</div>
+          <div class="mc-body"><p><strong>Durbin-Watson:</strong> detecta autocorrelação serial de 1ª ordem. DW &asymp; 2 indica independência; DW &rarr; 0, autocorrelação positiva. No Pooled, DW &asymp; 0,40 evidencia o componente de nível persistente por instituição; após a transformação within, DW &rarr; &asymp; 2,0 — validação empírica da escolha do FE.</p><p><strong>DW de painel (FE):</strong> as primeiras diferenças dos resíduos são computadas apenas dentro de cada instituição — a estatística não cruza fronteiras de grupo, evitando falsa autocorrelação na junção entre bancos.</p><p><strong>Correlação de Pearson:</strong> r mede a associação linear bruta entre as variáveis (no FE, correlação within). Como o modelo é univariado, R&sup2; = r&sup2; — coerência interna verificável.</p></div>
+        </div>
+        <div class="method-card">
+          <h4>15. Análise Comparativa de Resíduos</h4>
+          <div class="mc-formula">ε̄<sub>i</sub> = ȳ<sub>real,i</sub> &minus; ȳ<sub>prev,i</sub> &nbsp;&middot;&nbsp; ŷ<sub>it</sub> = α̂ + β̂&middot;x<sub>it</sub></div>
+          <div class="mc-body"><p><strong>Lógica:</strong> para cada banco, compara-se o retorno médio observado com o previsto pela reta dado seu nível de eficiência. Resíduo médio positivo (verde) = performa acima do que sua EF explica; negativo (vermelho) = fatores omitidos (risco de crédito, mix de carteira, estrutura de capital) comprimem o retorno além da eficiência.</p><p><strong>Melhor/pior trimestre:</strong> observações de resíduo máximo e mínimo por instituição — localizam os eventos extremos (ex.: 4T22 Bradesco como pior resíduo) e conectam a econometria aos Fatos Relevantes.</p><p><strong>Uso na tese:</strong> é o teste informal de variáveis omitidas — resíduos médios sistematicamente distantes de zero por instituição reforçam a necessidade do estimador de Efeitos Fixos.</p></div>
+        </div>
+        <div class="method-card">
+          <h4>16. Matrizes de Risco — Quadrantes (Visões 1–3)</h4>
+          <div class="mc-formula">Corte<sub>x</sub> = média dos pontos agregados (eixo X)<br>Corte<sub>y</sub> = média dos pontos agregados (eixo Y)</div>
+          <div class="mc-body"><p><strong>Construção:</strong> cada instituição vira um ponto (x, y) com seus valores agregados da janela (regras do card 8). As linhas de corte são as médias do grupo selecionado nos dois eixos, particionando o plano em quatro quadrantes interpretativos.</p><p><strong>Visão 1 (NIM &times; NPL):</strong> testa se a margem é saudável ou precifica risco — quadrante alto-alto = “a margem internaliza o custo do crédito”.</p><p><strong>Visão 2 (EF &times; NPL), Efeito Tesoura:</strong> verifica se o ganho de eficiência convive com deterioração de carteira (a tesoura se abre quando EF cai mas NPL sobe).</p><p><strong>Visão 3 (RAROC &times; NPL):</strong> sensibilidade do retorno ajustado ao risco à inadimplência — relação inversa esperada.</p><p><strong>Natureza relativa:</strong> os cortes são endógenos ao grupo filtrado — a classificação responde dinamicamente aos filtros de horizonte e instituições, comparando cada banco com seus pares, não com um benchmark fixo.</p></div>
+        </div>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section id="fatos">
+  <details>
+    <summary style="font-size:13px;text-transform:uppercase;letter-spacing:.8px;padding:16px 18px">Fatos Relevantes e Notas Conjunturais</summary>
+    <div class="details-body">
+      <div class="exec-subhdr">Eventos &amp; Quebras de Série</div>
+      <div class="fatos-grid">
+
+        <div class="fato-card">
+          <div class="fato-inst" style="background:#555">🏛 SISTEMA BANCÁRIO</div>
+          <h4>Resolução CMN nº 4.966/21 (IFRS 9) — Quebra Estrutural de Série a partir de 1º/jan/2025</h4>
+          <p>A adoção obrigatória da Resolução CMN nº 4.966/21, que harmoniza a contabilidade local ao padrão IFRS 9, entrou em vigor em <strong>1º de janeiro de 2025</strong>, substituindo a Resolução CMN nº 2.682/99 vigente desde 1999. A nova norma migra o provisionamento para o conceito de <strong>perda esperada</strong> (sem aguardar a inadimplência efetiva) e introduz a classificação de carteira por estágios (1, 2 e 3), com o “Estágio 3” como referência de inadimplência. Por alterar critérios de classificação, mensuração e provisionamento, as séries pré e pós-jan/2025 <strong>não são diretamente comparáveis</strong> para NPL, Eficiência e ROE. A base deste estudo capta explicitamente essa quebra: as notas de coleta dos cinco bancos sinalizam “QUEBRA ESTRUTURAL / Modelo Resolutivo CMN 4.966” em todos os trimestres de 2025.</p>
+          <div class="fato-links"><a href="https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4966" target="_blank">↗ Normativo completo — Banco Central do Brasil</a><a href="https://kpmg.com/br/pt/home/insights/2025/04/instituicoes-financeiras-harmonizacao-ifrs-9.html" target="_blank">↗ KPMG — Harmonização IFRS 9 (vigência 01/01/2025)</a><a href="https://www.deloitte.com/br/pt/services/audit-assurance/perspectives/resolucao-cmn-4966.html" target="_blank">↗ Deloitte — Resolução CMN nº 4.966/21</a></div>
+        </div>
+
+        <div class="fato-card">
+          <div class="fato-inst" style="background:#CC0000">● BRADESCO</div>
+          <h4>Choque de Rentabilidade no 4T22 — Provisão Integral do Caso Americanas</h4>
+          <p>O Bradesco registrou no 4T22 lucro líquido recorrente de <strong>R$ 1.595 milhões</strong>, queda de 75,9% na comparação anual e bem abaixo do consenso (~R$ 4,4 bi) — o maior impacto entre os três grandes privados. A causa foi o provisionamento prudencial de <strong>100% da exposição</strong> a um “cliente Large Corporate específico” (a Americanas, em recuperação judicial em jan/2023 com dívidas de ~R$ 48 bi), de aproximadamente <strong>R$ 4,9 bilhões</strong>. Diferentemente do Itaú, o Bradesco não dispunha de provisão complementar prévia. Sem a provisão, o ROE do trimestre teria sido ~10,3% em vez dos ~4% reportados. Como a despesa integra a atividade-fim bancária, permaneceu no lucro recorrente, produzindo o <strong>ponto mínimo</strong> da série de ROE e RAROC do banco no painel.</p>
+          <div class="fato-links"><a href="https://www.infomoney.com.br/mercados/resultados-bradesco-bbdc4-quarto-trimestre-2022/" target="_blank">↗ InfoMoney — Bradesco 4T22: lucro R$ 1,6 bi e provisão Americanas</a><a href="https://www.seudinheiro.com/2023/empresas/bradesco-bbdc4-balanco-lucro-quarto-trimestre-2022-4t22-flal/" target="_blank">↗ Seu Dinheiro — Lucro despenca 76% com provisões Americanas</a></div>
+        </div>
+
+        <div class="fato-card">
+          <div class="fato-inst" style="background:#820AD1">● NUBANK</div>
+          <h4>Item Não Recorrente e Não Caixa no 4T22 — Rescisão do Plano CSA 2021</h4>
+          <p>Em 29/11/2022, David Vélez, fundador e CEO, comunicou a rescisão do “2021 Contingent Share Award” (CSA 2021), seu principal acordo de remuneração variável atrelado a metas agressivas de preço da ação. A rescisão gerou economia estimada de <strong>US$ 356 milhões</strong> em sete anos, mas as normas contábeis exigiram o reconhecimento <strong>único, não recorrente e sem efeito de caixa</strong> desse valor (≈ R$ 1,83 bilhão) como aquisição acelerada no 4T22. O lucro líquido recorrente do trimestre (excluído o CSA) foi de <strong>US$ 58 milhões</strong>, ante um prejuízo contábil concentrado. Por não refletir a performance operacional orgânica, a despesa foi expurgada do Lucro Líquido Recorrente, preservando a comparabilidade da série.</p>
+          <div class="fato-links"><a href="https://international.nubank.com.br/company/david-velez-terminates-his-variable-compensation-award-to-support-nubanks-efficiency-program/" target="_blank">↗ Nubank (comunicado oficial) — Rescisão do CSA 2021</a><a href="https://conteudos.xpi.com.br/bdrs/relatorios/nubank-nubr33-atividade-dos-clientes-impulsionando-os-resultados-revisao-4t22/" target="_blank">↗ XP Investimentos — Revisão 4T22 (efeito US$ 355,6 mi)</a><a href="https://www.seudinheiro.com/2022/empresas/nubank-encerra-acordo-polemico-de-remuneracao-ao-fundador-david-velez-e-gera-economia-bilionaria-aos-cofres-da-fintech-flal-lvit/" target="_blank">↗ Seu Dinheiro — Economia de ~R$ 1,87 bi com fim do CSA</a></div>
+        </div>
+
+        <div class="fato-card">
+          <div class="fato-inst" style="background:#E8B000;color:#333">● BANCO DO BRASIL</div>
+          <h4>Colapso do ROE em 2025 — Crise de Inadimplência no Agronegócio</h4>
+          <p>O Banco do Brasil encerrou 2025 com lucro líquido ajustado de <strong>R$ 20,685 bilhões</strong>, queda de <strong>45,4%</strong> frente a 2024 — o pior desempenho desde 2020. O vetor central foi a disparada da inadimplência: o índice acima de 90 dias subiu de 3,16% (dez/2024) para <strong>5,17%</strong> (dez/2025), puxado pelo agronegócio, que fechou o ano em <strong>6,09%</strong>. A deterioração reflete a quebra da safra de soja de 2024, margens apertadas e recuperações judiciais no campo, levando o custo do crédito a R$ 61,9 bi no ano. Soma-se o efeito da Res. 4.966, que antecipou perdas e fez o banco deixar de reconhecer ~R$ 1 bi em receitas. Na série do painel, o LLR trimestral cai de ~R$ 9,5 bi (2024) para R$ 3,78 bi (2T25) e R$ 3,79 bi (3T25), comprimindo ROE e RAROC.</p>
+          <div class="fato-links"><a href="https://agenciabrasil.ebc.com.br/economia/noticia/2026-02/banco-do-brasil-tem-lucro-de-r-2068-bilhoes-em-2025" target="_blank">↗ Agência Brasil — BB: lucro de R$ 20,68 bi em 2025 (−45,4%)</a><a href="https://agfeed.com.br/negocios/inadimplencia-do-agro-no-bb-fecha-2025-em-6-acima-de-90-dias-e-acende-sinal-de-alerta/" target="_blank">↗ AgFeed — Inadimplência do agro no BB fecha 2025 em 6,09%</a></div>
+        </div>
+
+        <div class="fato-card">
+          <div class="fato-inst" style="background:#0072BC">● CAIXA ECONÔMICA</div>
+          <h4>Eventos Não Recorrentes de 2022 — Desreconhecimento de IHCD e Venda CNP Consórcios</h4>
+          <p>A apuração do Lucro Líquido Recorrente da Caixa exigiu o expurgo de eventos não recorrentes concentrados em 2022 (Nota Explicativa 34). No 3T22, o desreconhecimento de obrigações de IHCD (Instrumentos Híbridos de Capital e Dívida) gerou resultado não recorrente líquido de <strong>R$ 443 milhões</strong>; no acumulado do exercício somaram-se o desreconhecimento de IHCD (R$ 1.505 mi) e a venda da CNP Consórcios (R$ 240 mi), totalizando <strong>R$ 576 milhões</strong>. Os IHCDs são empréstimos sem prazo da União aos bancos públicos para reforço de capital — a Caixa contratou ~R$ 40 bi entre 2007 e 2013. Por serem eventos patrimoniais (não operacionais), foram expurgados do LLR (Recorrente 4T22 = <strong>R$ 2.042 milhões</strong>, confirmado por dois métodos de cálculo).</p>
+          <div class="fato-links"><a href="https://www.seudinheiro.com/2019/caixa-economica-federal/conselho-da-caixa-autoriza-pagamento-de-r-735-bilhoes-do-ihcd/" target="_blank">↗ Seu Dinheiro — Devolução de IHCD ao Tesouro</a></div>
+        </div>
+
+        <div class="fato-card">
+          <div class="fato-inst" style="background:#0072BC">● CAIXA ECONÔMICA</div>
+          <h4>PDV 2024 e Itens Não Recorrentes de 2024–2025 — Reestruturação de Pessoal</h4>
+          <p>O Programa de Desligamento Voluntário 2024 (PDV 2024), com limite de <strong>3.200 desligamentos</strong> e adesões no 1º semestre de 2024, gerou despesa não recorrente reconhecida no 1T24 e impacto residual em 2025. A administração quantificou o impacto negativo do PDV em <strong>R$ 421,6 milhões</strong>. Em 2025, somaram-se outros eventos não recorrentes (Nota 36): avaliação atuarial dos planos REG/REPLAN, ganho na alienação de ações da CAIXA Seguridade e contribuição ao plano Saúde CAIXA. Esses eventos justificam por que o Resultado Recorrente difere do Lucro Contábil em 2024–2025 e foram tratados na base para isolar a capacidade operacional. <em>Nota:</em> a Caixa não publica DRE trimestral isolado em 2025 sob a 4.966, exigindo triangulação (semestre menos trimestre) na coleta.</p>
+          <div class="fato-links"><a href="https://spbancarios.com.br/08/2024/com-lucro-de-r-61-bilhoes-caixa-pode-valorizar-seus-empregados" target="_blank">↗ Sindicato dos Bancários SP — PDV 2024: impacto de R$ 421,6 mi</a><a href="https://www.feebpr.org.br/noticia/hzFd-veja-regras-do-pdv-caixa-2024" target="_blank">↗ FEEB/PR — Regras do PDV Caixa 2024 (3.200 desligamentos)</a></div>
+        </div>
+
+      </div>
+      <div class="exec-subhdr">Notas Técnicas de Coleta &amp; Metodologia</div>
+      <div class="fatos-grid">
+
+        <div class="fato-card">
+          <div class="fato-inst" style="background:#820AD1">● NUBANK · NOTA TÉCNICA</div>
+          <h4>Conversão Cambial das Séries — Metodologia PTAX</h4>
+          <p>O Nubank reporta resultados em <strong>dólares (US$ milhões)</strong> nas Métricas Operacionais Consolidadas. Para integrar a fintech à base comparável em reais, todas as séries de <strong>fluxo</strong> (Lucro Líquido Recorrente, Margem Financeira, Receitas) foram convertidas pela <strong>média da PTAX</strong> dos três meses do trimestre (Banco Central), e as séries de <strong>estoque</strong> pela PTAX de fechamento da data-base. Essa padronização é uma premissa metodológica relevante: parte da volatilidade do ROE e do RAROC do Nubank incorpora a variação do câmbio BRL/USD no período, além da maturação operacional. A documentação consta da própria base (sheet de PTAX histórica do BACEN).</p>
+          <div class="fato-links"><a href="https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes" target="_blank">↗ Banco Central — Cotações e boletins (PTAX)</a><a href="https://www.investidores.nu/pt-br/financas/central-de-resultados/" target="_blank">↗ Nubank — Relações com Investidores (releases trimestrais)</a></div>
+        </div>
+
+        <div class="fato-card">
+          <div class="fato-inst" style="background:#E8B000;color:#333">● BANCO DO BRASIL · NOTA TÉCNICA</div>
+          <h4>Reprocessamento de Série no 3T25 — Saldo Médio e Margem com Clientes</h4>
+          <p>A coleta identificou que o BB <strong>reprocessou retroativamente</strong>, no release do 3T25, valores antes reportados para o 2T25: o Saldo Médio com Clientes (originalmente R$ 1.142.503 mi) e a Margem com Clientes (originalmente R$ 22.291 mi) foram substituídos pelos valores reprocessados do 3T25. A base do painel adota os <strong>valores reprocessados</strong>, mais recentes e consistentes com a metodologia 4.966, garantindo coerência da série. Esse ajuste é esperado no primeiro ano de transição regulatória e reforça a importância da <strong>auditoria trimestre a trimestre</strong> na construção da base.</p>
+          <div class="fato-links"><a href="https://ri.bb.com.br/informacoes-financeiras/central-de-resultados/" target="_blank">↗ Banco do Brasil — Relações com Investidores (séries e releases)</a></div>
+        </div>
+
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="ft-author">© 2026 Lucas Marinho de Lima — Todos os direitos reservados.</div>
+  <div class="ft-context">Dashboard de Indicadores Financeiros · Trabalho de Conclusão de Curso · MBA em Finanças e Controladoria · USP/ESALQ</div>
+  <div class="ft-terms">Obra protegida pelas Leis nº 9.610/1998 e nº 9.609/1998. Reprodução ou extração não autorizada é vedada.</div>
+</footer>
+
+<script>
+// =============================================
+// DATA — BASE 100% BRUTA (R$ milhões). TODOS os ratios são calculados
+// pelo motor (máxima transparência). 13 séries brutas × 5 instituições
+// × 16 trimestres. Coberturas dos indicadores são auto-derivadas: uma
+// instituição entra num indicador apenas se possuir os componentes brutos.
+//
+//  SÉRIE     COMPONENTE BRUTO (linha-fonte)                       ALIMENTA
+//  ─────────────────────────────────────────────────────────────────────
+//  llr       Lucro Líquido Recorrente                             ROE, RAROC
+//  plr       Patrimônio Líquido Recorrente                        ROE
+//  pr        Patrimônio de Referência (PR)                        RAROC, Basileia
+//  rwa       RWA Total                                            Basileia
+//  despOp    |Despesas Operacionais| (Pessoal + Outras Adm.)      Eficiência (num.)
+//  recOp     |Receitas Operacionais| (Result.Interm.+Serv.+...)   Eficiência (den.)
+//  npl90     Saldo "NPL > 90" (soma das linhas)                   NPL (num.)
+//  cce       Carteira de Crédito Expandida Contábil (soma)        NPL e NIM (den.)
+//  mfb       Margem Financeira Bruta Contábil                     NIM (num.)
+//  hqla      HQLA — Ativos Líquidos de Alta Qualidade             LCR (num.)
+//  saidas    Saídas Líquidas de Caixa (30 dias)                   LCR (den.)
+//
+//  REGRAS: 16 posições por série, na ordem de `labels`. Use `null` onde
+//  o dado não existir (a cobertura se ajusta sozinha). NÃO inventar dados.
+// =============================================
+const D = {
+  labels: ["1T22","2T22","3T22","4T22","1T23","2T23","3T23","4T23","1T24","2T24","3T24","4T24","1T25","2T25","3T25","4T25"],
+
+  // ── ROE / RAROC / Basileia ──
+  llr: {
+    'Banco do Brasil': [6613, 7803, 8360, 9039, 8550, 8785, 8785, 9442, 9300, 9502, 9515, 9580, 7374, 3784, 3785, 5742],
+    'Bradesco':        [6821, 7041, 5223, 1595, 4280, 4518, 4621, 2878, 4211, 4716, 5225, 5402, 5864, 6067, 6205, 6516],
+    'Caixa Econômica': [2542, 1832, 2781, 2042, 1934, 2582, 3241, 2869, 2883, 3287, 3263, 4581, 4945, 3993, 3764, 2767],
+    'Itaú Unibanco':   [7361, 7679, 8079, 7668, 8435, 8742, 9040, 9401, 9771, 10072, 10675, 10884, 11128, 11508, 11876, 12317],
+    'Nubank':          [51.29, 84.35, 331.78, 598.16, 935.56, 1306.13, 1775.19, 1957.14, 2203.61, 2994.81, 3309.69, 3665.42, 3521.97, 3895.36, 4264.96, 4838.03]
+  },
+  plr: {
+    'Banco do Brasil': [153014, 155993, 157890, 163588, 169533, 167680, 170511, 173076, 179021, 181831, 187419, 190073, 184189, 183549, 186587, 192105],
+    'Bradesco':        [151099, 152704, 156884, 154263, 155321, 159317, 160801, 161182, 160563, 160086, 162931, 160487, 164193, 167312, 169590, 172239],
+    'Caixa Econômica': [118157, 118750, 122813, 122608, 124547, 121911, 125174, 128475, 132292, 135524, 138619, 140152, 140848, 147524, 151189, 149672],
+    'Itaú Unibanco':   [144393, 150639, 157175, 160925, 164932, 169199, 174042, 180788, 183441, 191988, 201102, 210457, 202623, 209552, 215766, 205630],
+    'Nubank':          [20333.79, 24197.99, 25471.9, 25177.34, 27453.79, 28920.47, 29343.09, 30257.91, 33428.9, 40192.05, 43005.25, 52476.37, 52188.27, 52250.83, 56121.82, 62127.31]
+  },
+  pr: {
+    'Banco do Brasil': [163490, 168976, 173759, 178688, 179258, 174369, 179275, 174033, 177822, 175348, 185841, 184158, 190119, 189167, 195705, 204528],
+    'Bradesco':        [152490, 152504, 156322, 144283, 142648, 148608, 150715, 149969, 145621, 149119, 151190, 149109, 160025, 162761, 169228, 174969],
+    'Caixa Econômica': [124331, 124256, 129747, 130418, 128295, 123110, 126384, 126431, 128797, 129888, 130976, 136184, 134270, 143286, 153434, 157390],
+    'Itaú Unibanco':   [145410, 147320, 150870, 152900, 155600, 158200, 160900, 162300, 165900, 168400, 170200, 171500, 175900, 178300, 180700, 183200],
+    'Nubank':          [2991, 4022, 4294, 5764, 6599.82, 7728.91, 10707.75, 12770.89, 13969, 16574, 18236, 22409, 22830, 22645, 22991, 28354]
+  },
+  rwa: {
+    'Banco do Brasil': [924311, 963285, 1039385, 1072894, 1107212, 1109309, 1104000, 1124754, 1175115, 1235313, 1267437, 1338853, 1344672, 1337456, 1321763, 1351829],
+    'Bradesco':        [972604, 974639, 988412, 971611, 945116, 956140, 942435, 947738, 947047, 978879, 1000932, 1008668, 1035931, 1048936, 1067379, 1108962],
+    'Caixa Econômica': [637034, 666305, 704621, 708469, 727754, 743525, 746158, 757922, 764573, 792217, 808291, 822032, 880046, 897232, 933242, 960072],
+    'Itaú Unibanco':   [930600, 939500, 955900, 965200, 981400, 988700, 900700, 904400, 960000, 984300, 1010000, 1012800, 1033300, 1046000, 1067000, 1111100],
+    'Nubank':          [16493.49, 18590.68, 24220.15, 26963.63, 35344.39, 38310.59, 97129.02, 93557.04, 100612.47, 104805.52, 115562.99, 123915.74, 135437.83, 142412.58, 157601.63, 171142.04]
+  },
+
+  // ── Eficiência Operacional ── EF = |despOp| / |recOp| ──
+  despOp: {
+    'Banco do Brasil': [8200, 8305, 8405, 8919, 8698, 9034, 9175, 9425, 8878, 9246, 9373, 9501, 9496, 9676, 9811, 9888],
+    'Bradesco':        [9994, 10686, 11410, 11470, 10893, 11065, 11264, 11953, 11203, 11411, 11703, 12506, 11694, 11875, 12446, 13149],
+    'Caixa Econômica': [8679, 9244, 9923, 10715, 9948, 9856, 10159, 11513, 11419, 10769, 10801, 11832, 10861, 10800, 11246, 12767],
+    'Itaú Unibanco':   [12209, 12229, 13040, 13930, 13117, 13075, 13644, 14161, 13463, 13906, 14735, 15313, 14603, 15290, 15606, 15868],
+    'Nubank':          [1603, 1513, 1844, 3660, 1790, 1832, 1947, 2054, 2380, 2602, 2285, 2939, 2590, 2834, 2994, 3739]
+  },
+  recOp: {
+    'Banco do Brasil': [22857, 24903, 28082, 29888, 29293, 31173, 32350, 34513, 34078, 34394, 34966, 35983, 32242, 33815, 35228, 36636],
+    'Bradesco':        [25826, 25233, 21593, 16227, 20380, 20525, 21774, 20808, 21658, 23310, 24674, 25690, 26806, 27509, 27310, 28140],
+    'Caixa Econômica': [15613, 16493, 20317, 18784, 17258, 18894, 19223, 24784, 19519, 20612, 21115, 21937, 24163, 22304, 22160.78, 23085.67],
+    'Itaú Unibanco':   [27407, 27503, 28200, 27384, 28280, 30840, 30495, 34515, 33296, 33219, 34366, 34051, 34346, 32173, 36651, 37138],
+    'Nubank':          [4584, 5745, 6830, 7595, 8405, 9274, 10627, 11643, 13663, 15144, 16018, 18508, 19061, 20684, 23836, 29006]
+  },
+
+  // ── NPL > 90 ── NPL = Σ(npl90) / Σ(cce) ──
+  npl90: {
+    'Banco do Brasil': [14892.6, 16269.36, 20159.22, 22371.2, 23977.45, 25158.53, 26568.77, 28480.19, 29068.87, 30732.48, 34965.2, 36535.64, 86140, 93194, 101818, 102316],
+    'Bradesco':        [26702.43, 29938.34, 34264.27, 38353.12, 44843.43, 49515.16, 49140, 44741.53, 42716.06, 39219.96, 39643.42, 39267.68, 59533, 59695, 59059, 59434],
+    'Caixa Econômica': [63421.18, 63956.03, 66687.34, 75696.94, 89307.45, 82062.97, 82150.93, 77672.65, 87468.27, 75987.75, 83715.75, 82152.37, 67234.06, 72809.52, 81394.3, 89513.91],
+    'Itaú Unibanco':   [11893, 13644, 14653, 15892, 15686, 15388, 15194, 14293, 13305, 13408, 13230, 12775, 53603, 52318, 52627, 51399],
+    'Nubank':          [992.46, 1290.93, 1549.53, 2100.21, 2451.86, 2948.79, 3294.84, 3708.12, 4086.71, 4649.69, 5536.86, 5445.04, 8801.92, 9724.04, 10393.73, 10696.88]
+  },
+
+  // ── Carteira de Crédito Expandida Contábil (denominador NPL e NIM) ──
+  cce: {
+    'Banco do Brasil': [883511, 919511, 969219, 1004607, 1032070, 1044859, 1066232, 1108578, 1138094, 1182860, 1204752, 1278251, 1277799, 1294296, 1278644, 1296511],
+    'Bradesco':        [834451, 855381, 878571, 891933, 879283, 868687, 877500, 877285, 889918, 912092, 943891, 981692, 1005122, 1018426, 1034238, 1089230],
+    'Caixa Econômica': [888629.88, 927642.59, 976759.18, 1012173.12, 1036800.6, 1061608.97, 1091365.32, 1119820.26, 1144237.74, 1174179.35, 1208865.3, 1235210.33, 1212601.64, 1239247.55, 1274785.68, 1315184.37],
+    'Itaú Unibanco':   [1032240, 1084142, 1111024, 1141452, 1152970, 1151617, 1163213, 1176453, 1184791, 1254127, 1278005, 1359115, 1383097, 1389076, 1402039, 1490816],
+    'Nubank':          [32258.9, 37655.51, 42238.73, 48929.37, 52932.67, 57597.64, 60230.1, 71641.28, 75131.54, 76215.34, 84875.81, 87831.36, 94475.52, 102219.78, 109133.93, 117605.25]
+  },
+
+  // ── NIM ── NIM = Σ(mfb) / média(cce) × (4/n) ──
+  mfb: {
+    'Banco do Brasil': [15332, 17056, 19558, 21451, 21161, 22887, 23680, 25769, 25734, 25549, 25870, 26791, 23881, 25061, 26365, 27801],
+    'Bradesco':        [15332, 16361, 16283, 16677, 16653, 16556, 15859, 16128, 15152, 15580, 15999, 16995, 17233, 18044, 18710, 19245],
+    'Caixa Econômica': [3416.51, 3700.37, 6376.76, 4680.64, 3703.09, 4982.09, 4968.28, 8627.31, 5133.3, 6366.46, 7959.83, 6712.96, 11359.4, 8845.42, 5897.08, 6585.52],
+    'Itaú Unibanco':   [20164, 20521, 20579, 21419, 21890, 24632, 23701, 25790, 25413, 25252, 22379, 25734, 28086, 27342, 28125, 25831],
+    'Nubank':          [1810.15, 2209.88, 2754.24, 3594.09, 4233.06, 5206.74, 5844.19, 6486.76, 8061.5, 9147.42, 9572.76, 14049.11, 10661.32, 11771.63, 12542.41, 12907.58]
+  },
+
+  // ── LCR ── LCR = hqla / saidas ──
+  hqla: {
+    'Banco do Brasil': [183447, 224420.56, 232797.77, 214238.5, 171693.53, 210516.07, 225811.18, 219805.32, 232989.07, 221126.24, 212787.42, 214265.59, 212332.52, 258301.07, 314834.64, 303977.17],
+    'Bradesco':        [165225.51, 183156.47, 207869.71, 198600.68, 207279.75, 212771.34, 239318.59, 248691.25, 248433.39, 227634.03, 207143, 184606.84, 184190.42, 200609.08, 223244.14, 253255.89],
+    'Caixa Econômica': [202658.6, 192275.78, 168292.97, 161598.42, 192608.53, 224164.37, 242121.35, 269081.24, 336811.16, 346078.72, 373869.05, 392206.64, 413888.23, 441232.49, 474360.98, 492621.1],
+    'Itaú Unibanco':   [293573, 279847, 313037, 325269, 331477, 355222, 368698, 371763, 380912, 374291, 365612, 362609, 340855, 346084, 367777, 389723],
+    'Nubank':          [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+  },
+  saidas: {
+    'Banco do Brasil': [103819.48, 103045.73, 93880.48, 101264.41, 100554.06, 101362.56, 106061.07, 123470.2, 113071.75, 118743.06, 114121.73, 140790.97, 153916.14, 159851.6, 174088.94, 172856.38],
+    'Bradesco':        [120295.01, 108693.22, 119004.27, 124038.5, 125458.67, 119211.55, 131141.1, 129797.56, 128556.43, 130257.65, 132421.55, 130795.36, 135671.32, 135403.59, 146257.37, 160033.73],
+    'Caixa Econômica': [87598.33, 92272.05, 95612.24, 94585.13, 100704.51, 114670.78, 122002.11, 137590.53, 174796.26, 165472.03, 170244.73, 161624.86, 175632.02, 178397.61, 181732.28, 183756.59],
+    'Itaú Unibanco':   [196327, 196328, 197914, 197797, 204549, 197692, 196347, 193779, 196260, 186137, 162529, 163863, 173512, 161856, 168176, 181290],
+    'Nubank':          [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+  },
+};
+
+const LABELS = D.labels;
+const INST_ALL = ['Bradesco','Itaú Unibanco','Banco do Brasil','Caixa Econômica','Nubank'];
+// Grupos do filtro de instituições do gráfico de dispersão
+// (mesma regra do filtro da seção econométrica)
+const SCATTER_GROUPS = {
+  all:['Bradesco','Itaú Unibanco','Banco do Brasil','Caixa Econômica','Nubank'],
+  privados:['Bradesco','Itaú Unibanco'],
+  publicos:['Banco do Brasil','Caixa Econômica'],
+  fintech:['Nubank'],
+  priv_fin:['Bradesco','Itaú Unibanco','Nubank'],
+  pub_priv:['Banco do Brasil','Caixa Econômica','Bradesco','Itaú Unibanco'],
+  pub_fin:['Banco do Brasil','Caixa Econômica','Nubank'],
+  bradesco:['Bradesco'], itau:['Itaú Unibanco'], bb:['Banco do Brasil'],
+  caixa:['Caixa Econômica'], nubank:['Nubank']
+};
+function getScatterInsts(){
+  const key=(document.getElementById('sel-scatter-inst')||{value:'all'}).value;
+  return SCATTER_GROUPS[key] || INST_ALL;
+}
+const CORES = {
+  'Bradesco':'#CC0000',
+  'Itaú Unibanco':'#FF6200',
+  'Banco do Brasil':'#E8B000',
+  'Caixa Econômica':'#0072BC',
+  'Nubank':'#820AD1'
+};
+
+const TIME_MAP = {
+  'all':[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],
+  '2022':[0,1,2,3],'2023':[4,5,6,7],'2024':[8,9,10,11],'2025':[12,13,14,15],
+  '1T22':[0],'2T22':[1],'3T22':[2],'4T22':[3],
+  '1T23':[4],'2T23':[5],'3T23':[6],'4T23':[7],
+  '1T24':[8],'2T24':[9],'3T24':[10],'4T24':[11],
+  '1T25':[12],'2T25':[13],'3T25':[14],'4T25':[15]
+};
+
+// Ordem canônica dos indicadores
+const IND_ORDER = ['roe','ef','npl','bas','lcr','nim','raroc'];
+
+const LCR_INDS = new Set(['lcr']);
+
+const IND_META = {
+  roe:    {label:'ROE Anualizado (%)',      note:'ROE = Σ(LLR) / Média(PLR) × (4/n). Anualização dinâmica pelo período. Escopo auto-derivado dos dados.'},
+  ef:     {label:'Índice de Eficiência — Cost-to-Income (%)',          note:'EF = |Despesas Operacionais| / |Receitas Operacionais|. Menor = mais eficiente. Escopo auto-derivado dos dados.'},
+  npl:    {label:'NPL > 90 dias (%)',       note:'NPL = Σ(NPL > 90) / Σ(Carteira de Crédito Expandida Contábil). Ponderado em janelas multi-trimestre. Escopo auto-derivado dos dados.'},
+  bas:    {label:'Índice de Basileia — Solvência (%)',            note:'Basileia = PR / RWA (calculado trimestralmente). Mínimo regulatório: 10,5%.'},
+  lcr:    {label:'Índice de Liquidez — LCR (x)',                note:'LCR = HQLA / Saídas Líquidas de Caixa (30d). Mínimo: 1,00x. Escopo auto-derivado dos dados.'},
+  nim:    {label:'NIM Anualizado (%)',      note:'NIM = Σ(Margem Financeira Bruta) / Média(Carteira Expandida) × (4/n). Anualizado como ROE/RAROC. Escopo auto-derivado dos dados.'},
+  raroc:  {label:'RAROC — Retorno Ajustado ao Risco (Anual.) (%)', note:'RAROC = Σ(LLR) / Média(PR) × (4/n). Anualização dinâmica pelo período selecionado.'}
+};
+
+// =============================================
+// MOTOR MATEMÁTICO — FUNÇÕES AUXILIARES
+// =============================================
+function getIdx(key){ return TIME_MAP[key] || TIME_MAP['all']; }
+function filtVals(series, indices){ return indices.map(i => (series[i] !== undefined ? series[i] : null)); }
+
+function meanV(arr){ const c=arr.filter(v=>v!==null&&!isNaN(v)); return c.length?c.reduce((a,b)=>a+b,0)/c.length:null; }
+function medianV(arr){ const c=arr.filter(v=>v!==null&&!isNaN(v)).sort((a,b)=>a-b); if(!c.length)return null; const m=Math.floor(c.length/2); return c.length%2?c[m]:(c[m-1]+c[m])/2; }
+function minV(arr){ const c=arr.filter(v=>v!==null&&!isNaN(v)); return c.length?Math.min(...c):null; }
+function maxV(arr){ const c=arr.filter(v=>v!==null&&!isNaN(v)); return c.length?Math.max(...c):null; }
+function stdV(arr){ const c=arr.filter(v=>v!==null&&!isNaN(v)); if(!c.length)return null; const m=meanV(c); return Math.sqrt(c.reduce((s,v)=>s+(v-m)**2,0)/c.length); }
+function countV(arr){ return arr.filter(v=>v!==null&&!isNaN(v)).length; }
+
+function fmtPct(v,d=2){ return v===null||isNaN(v)?'—':(v*100).toFixed(d)+'%'; }
+function fmtX(v,d=2){ return v===null||isNaN(v)?'—':v.toFixed(d)+'x'; }
+function fmtVal(v,isLcr,d=2){ return isLcr?fmtX(v,d):fmtPct(v,d); }
+
+// =============================================
+// MOTOR DE CÁLCULO — NOVA LÓGICA DINÂMICA
+// =============================================
+
+/** Instituições participantes no indicador selecionado */
+function getInsts(indKey){
+  // Cobertura auto-derivada: instituição entra se tiver ao menos 1 valor
+  // válido no indicador em toda a série histórica.
+  const allIdx = TIME_MAP['all'];
+  return INST_ALL.filter(inst => countV(getQuarterVals(indKey, inst, allIdx)) > 0);
+}
+
+/**
+ * Valores trimestrais individuais (ratio por trimestre, prontos p/ exibição).
+ * ROE/RAROC/NIM → anualizados (×4) por trimestre; demais → ratio do trimestre.
+ * Tudo calculado a partir das séries brutas em D.
+ */
+function getQuarterVals(indKey, inst, indices){
+  if(indKey === 'roe'){
+    const ll = filtVals(D.llr[inst] || [], indices);
+    const pl = filtVals(D.plr[inst] || [], indices);
+    return ll.map((l,i) => (l!=null && pl[i]!=null && pl[i]!==0) ? (l/pl[i])*4 : null);
+  }
+  if(indKey === 'raroc'){
+    const ll = filtVals(D.llr[inst] || [], indices);
+    const pr = filtVals(D.pr[inst]  || [], indices);
+    return ll.map((l,i) => (l!=null && pr[i]!=null && pr[i]!==0) ? (l/pr[i])*4 : null);
+  }
+  if(indKey === 'bas'){
+    const pr  = filtVals(D.pr[inst]  || [], indices);
+    const rwa = filtVals(D.rwa[inst] || [], indices);
+    return pr.map((p,i) => (p!=null && rwa[i]!=null && rwa[i]!==0) ? p/rwa[i] : null);
+  }
+  if(indKey === 'nim'){            // anualizado como ROE/RAROC
+    const mfb = filtVals(D.mfb[inst] || [], indices);
+    const cce = filtVals(D.cce[inst] || [], indices);
+    return mfb.map((m,i) => (m!=null && cce[i]!=null && cce[i]!==0) ? (m/cce[i])*4 : null);
+  }
+  if(indKey === 'npl'){            // ratio de estoque, não anualizado
+    const num = filtVals(D.npl90[inst] || [], indices);
+    const den = filtVals(D.cce[inst]   || [], indices);
+    return num.map((x,i) => (x!=null && den[i]!=null && den[i]!==0) ? x/den[i] : null);
+  }
+  if(indKey === 'ef'){
+    const d = filtVals(D.despOp[inst] || [], indices);
+    const r = filtVals(D.recOp[inst]  || [], indices);
+    return d.map((x,i) => (x!=null && r[i]!=null && r[i]!==0) ? Math.abs(x)/Math.abs(r[i]) : null);
+  }
+  if(indKey === 'lcr'){
+    const h = filtVals(D.hqla[inst]   || [], indices);
+    const s = filtVals(D.saidas[inst] || [], indices);
+    return h.map((x,i) => (x!=null && s[i]!=null && s[i]!==0) ? x/s[i] : null);
+  }
+  return indices.map(()=>null);
+}
+
+/**
+ * Valor agregado no período selecionado:
+ * - ROE / RAROC / NIM → Σ(fluxo) / Média(estoque) × (4/n)   [anualizado]
+ * - NPL → Σ(NPL>90) / Σ(Carteira Expandida)                 [ponderado]
+ * - Basileia / EF / LCR → média aritmética dos ratios trimestrais
+ */
+function getAggVal(indKey, inst, indices){
+  if(indKey === 'roe' || indKey === 'raroc' || indKey === 'nim'){
+    const numKey = indKey === 'nim' ? 'mfb' : 'llr';
+    const denKey = indKey === 'roe' ? 'plr' : indKey === 'raroc' ? 'pr' : 'cce';
+    const pairs = indices
+      .map(i => [(D[numKey][inst]||[])[i], (D[denKey][inst]||[])[i]])
+      .filter(([l,p]) => l!=null && p!=null && p!==0);
+    if(!pairs.length) return null;
+    const sumNum  = pairs.reduce((a,[l])=>a+l, 0);
+    const meanDen = pairs.reduce((a,[,p])=>a+p, 0) / pairs.length;
+    return (sumNum / meanDen) * (4 / pairs.length);
+  }
+  if(indKey === 'npl'){            // ponderado: Σnum / Σden
+    const pairs = indices
+      .map(i => [(D.npl90[inst]||[])[i], (D.cce[inst]||[])[i]])
+      .filter(([x,y]) => x!=null && y!=null && y!==0);
+    if(!pairs.length) return null;
+    const sumNum = pairs.reduce((a,[x])=>a+x, 0);
+    const sumDen = pairs.reduce((a,[,y])=>a+y, 0);
+    return sumDen!==0 ? sumNum/sumDen : null;
+  }
+  return meanV(getQuarterVals(indKey, inst, indices));
+}
+
+// =============================================
+// CHART CONFIGS
+// =============================================
+const TXT = '#374151';
+const GRID = '#f0f0f0';
+
+function axisScales(isLcr){
+  return {
+    x:{ticks:{color:TXT,font:{size:10}},grid:{color:GRID}},
+    y:{ticks:{color:TXT,font:{size:10},callback:v=>isLcr?v.toFixed(2)+'x':(v*100).toFixed(1)+'%'},grid:{color:GRID}}
+  };
+}
+function tooltipCfg(isLcr){
+  return {
+    mode:'index', intersect:false,
+    backgroundColor:'#0A1931', borderColor:'#C5A880', borderWidth:1,
+    titleColor:'#C5A880', bodyColor:'#e8eaf6', padding:10,
+    itemSort:(a,b)=>b.parsed.y-a.parsed.y,
+    callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmtVal(ctx.parsed.y,isLcr)}`}
+  };
+}
+
+// =============================================
+// CHART INSTANCES
+// =============================================
+let tsChart=null, avgChart=null, scatterChart=null;
+
+// =============================================
+// HELPER — hex to rgba
+// =============================================
+function hexRgba(hex, alpha){
+  const r=parseInt(hex.slice(1,3),16),
+        g=parseInt(hex.slice(3,5),16),
+        b=parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+// =============================================
+// UPDATE SCATTER — LINHAS DINÂMICAS (annotation plugin)
+// =============================================
+function buildScatterPts(indices){
+  const sel = getScatterInsts();
+  return INST_ALL.filter(inst=>sel.includes(inst)).map(inst=>({
+    x: getAggVal('bas', inst, indices),
+    y: getAggVal('roe', inst, indices),
+    inst
+  })).filter(p=>p.x!==null && p.y!==null);
+}
+
+// Atualiza apenas o scatter + diagnóstico ao trocar o filtro de instituições
+function buildScatterTable(indices){
+  const sel=getScatterInsts();
+  const insts=INST_ALL.filter(i=>sel.includes(i));
+  const qlabels=indices.map(i=>LABELS[i]);
+  const thead=document.getElementById('rr-thead');
+  const tbody=document.getElementById('rr-tbody');
+  if(!thead||!tbody) return;
+  thead.innerHTML=`<tr><th>Instituição</th><th>Indicador</th>${qlabels.map(q=>`<th>${q}</th>`).join('')}</tr>`;
+  tbody.innerHTML=insts.map(inst=>{
+    const bv=getQuarterVals('bas',inst,indices);
+    const rv=getQuarterVals('roe',inst,indices);
+    const cB=bv.map(v=>`<td>${v===null?'<span class="na">—</span>':fmtPct(v)}</td>`).join('');
+    const cR=rv.map(v=>`<td>${v===null?'<span class="na">—</span>':fmtPct(v)}</td>`).join('');
+    return `<tr><td rowspan="2"><span class="dot" style="background:${CORES[inst]||'#888'}"></span>${inst}</td><td>Basileia</td>${cB}</tr>`+
+           `<tr><td>ROE Anual.</td>${cR}</tr>`;
+  }).join('');
+}
+
+function updateScatterFilter(){
+  const indices = getIdx(document.getElementById('sel-time').value);
+  updateScatter(indices);
+  updateDiagnostics(indices);
+  updateExtraViews(indices);
+  buildScatterTable(indices);
+}
+
+function updateScatter(indices){
+  const pts = buildScatterPts(indices);
+  if(!pts.length){
+    if(scatterChart){scatterChart.destroy();scatterChart=null;}
+    const refEl0 = document.getElementById('scatter-ref-text');
+    if(refEl0) refEl0.textContent = 'Sem dados de ROE/Basileia para o período selecionado.';
+    return;
+  }
+  const avgBas = pts.length ? pts.reduce((s,p)=>s+p.x,0)/pts.length : 0.155;
+  const avgRoe = pts.length ? pts.reduce((s,p)=>s+p.y,0)/pts.length : 0.15;
+
+  const refEl = document.getElementById('scatter-ref-text');
+  if(refEl) refEl.textContent =
+    `Refs. calculadas no período selecionado — Basileia: ${(avgBas*100).toFixed(1)}% · ROE Anualizado: ${(avgRoe*100).toFixed(1)}%`;
+
+  if(scatterChart){scatterChart.destroy();scatterChart=null;}
+  const ctx = document.getElementById('scatter_chart');
+  scatterChart = new Chart(ctx,{
+    type:'scatter',
+    data:{
+      datasets: pts.map(p=>({
+        label: p.inst,
+        data: [{x:p.x, y:p.y}],
+        backgroundColor: hexRgba(CORES[p.inst]||'#888888', 0.6),
+        borderColor: CORES[p.inst]||'#888',
+        borderWidth: 2,
+        pointRadius: 20,
+        pointHoverRadius: 24
+      }))
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false, animation:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'#0A1931', borderColor:'#C5A880', borderWidth:1,
+          titleColor:'#C5A880', bodyColor:'#e8eaf6', padding:10,
+          callbacks:{
+            title:items=>items[0].dataset.label,
+            label:ctx=>[`  Basileia: ${fmtPct(ctx.parsed.x)}`,`  ROE Anual.: ${fmtPct(ctx.parsed.y)}`]
+          }
+        },
+        annotation:{
+          annotations:{
+            lineX:{type:'line',xMin:avgBas,xMax:avgBas,borderColor:'rgba(197,168,128,0.9)',borderWidth:1.5,borderDash:[5,4]},
+            lineY:{type:'line',yMin:avgRoe,yMax:avgRoe,borderColor:'rgba(197,168,128,0.9)',borderWidth:1.5,borderDash:[5,4]}
+          }
+        }
+      },
+      scales:{
+        x:{
+          min: Math.floor((Math.min(...pts.map(p=>p.x)) - 0.05) * 100) / 100,
+          max: Math.ceil( (Math.max(...pts.map(p=>p.x)) + 0.05) * 100) / 100,
+          title:{display:true,text:'Índice de Basileia — Solvência (%)',color:TXT,font:{size:11}},
+          ticks:{color:TXT,font:{size:10},callback:v=>(v*100).toFixed(0)+'%'},
+          grid:{color:GRID}
+        },
+        y:{
+          min: Math.floor((Math.min(...pts.map(p=>p.y)) - 0.05) * 100) / 100,
+          max: Math.ceil( (Math.max(...pts.map(p=>p.y)) + 0.05) * 100) / 100,
+          title:{display:true,text:'ROE Anualizado (%)',color:TXT,font:{size:11}},
+          ticks:{color:TXT,font:{size:10},callback:v=>(v*100).toFixed(0)+'%'},
+          grid:{color:GRID}
+        }
+      }
+    }
+  });
+}
+
+// =============================================
+// DIAGNÓSTICO AUTOMÁTICO POR QUADRANTE
+// =============================================
+const QUAD_LABELS = {
+  lideres:     {cls:'lideres',     title:'Líderes de Eficiência',  desc:'ROE ≥ média e Basileia < média — alto retorno com capital mais concentrado.'},
+  alavancada:  {cls:'alavancada',  title:'Operação Alavancada',    desc:'ROE ≥ média e Basileia ≥ média — retorno elevado com sólida base de capital.'},
+  recuperacao: {cls:'recuperacao', title:'Em Recuperação',         desc:'ROE < média e Basileia < média — rentabilidade e cobertura abaixo do centro.'},
+  atencao:     {cls:'atencao',     title:'Zona de Atenção',        desc:'ROE < média e Basileia ≥ média — capital robusto, mas retorno aquém da média.'}
+};
+
+function updateDiagnostics(indices){
+  const pts = buildScatterPts(indices);
+  if(!pts.length){ document.getElementById('diagnostic-text').innerHTML='<p class="diag-empty">Sem dados para o período selecionado.</p>'; return; }
+
+  const avgBas = pts.reduce((s,p)=>s+p.x,0)/pts.length;
+  const avgRoe = pts.reduce((s,p)=>s+p.y,0)/pts.length;
+
+  const quadMap = {lideres:[],alavancada:[],recuperacao:[],atencao:[]};
+  pts.forEach(p=>{
+    const key = p.y>=avgRoe && p.x<avgBas  ? 'lideres'
+              : p.y>=avgRoe && p.x>=avgBas ? 'alavancada'
+              : p.y<avgRoe  && p.x<avgBas  ? 'recuperacao'
+              : 'atencao';
+    quadMap[key].push(p.inst);
+  });
+
+  const periodLbl = document.getElementById('sel-time').options[document.getElementById('sel-time').selectedIndex].text;
+  document.getElementById('diag-period-lbl').textContent = periodLbl;
+  const _sl=document.getElementById('scatter-lbl'); if(_sl) _sl.textContent = periodLbl;
+
+  const blocks = Object.entries(quadMap)
+    .filter(([,nms])=>nms.length)
+    .map(([key,nms])=>{
+      const q = QUAD_LABELS[key];
+      const dots = nms.map(n=>`<span style="display:inline-flex;align-items:center;gap:4px;margin-right:8px"><span style="width:8px;height:8px;border-radius:50%;background:${CORES[n]||'#888'};display:inline-block"></span><strong>${n}</strong></span>`).join('');
+      return `<div class="diag-q ${q.cls}"><strong>${q.title}</strong>${dots}<span style="font-size:11px;color:inherit;opacity:.85">${q.desc}</span></div>`;
+    }).join('');
+
+  document.getElementById('diagnostic-text').innerHTML =
+    blocks ? `<div class="diag-quadrant">${blocks}</div>` : '<p class="diag-empty">Sem classificação disponível.</p>';
+}
+
+// =============================================
+// TABELA CONSOLIDADA DE MÉDIAS
+// =============================================
+function recalculateConsolidatedTable(indices){
+  const tbody = document.getElementById('cons-tbody');
+  const inds = ['roe','ef','npl','bas','lcr','nim','raroc'];
+
+  tbody.innerHTML = INST_ALL.map(inst=>{
+    const cells = inds.map(key=>{
+      if(!getInsts(key).includes(inst)) return '<td class="na">n/d</td>';
+      const v = getAggVal(key, inst, indices);
+      if(v===null) return '<td class="na">n/d</td>';
+      return `<td>${key==='lcr' ? fmtX(v) : fmtPct(v)}</td>`;
+    }).join('');
+    return `<tr>
+      <td><span class="dot" style="background:${CORES[inst]||'#888'}"></span>${inst}</td>
+      ${cells}
+    </tr>`;
+  }).join('');
+}
+
+// =============================================
+// GLOBAL UPDATE MANAGER
+// =============================================
+function updateAll(isTimeChange){
+  const indKey = document.getElementById('sel-ind').value;
+  const timeKey = document.getElementById('sel-time').value;
+  const indices = getIdx(timeKey);
+  const filtLbls = indices.map(i=>LABELS[i]);
+  const showIfrs9 = filtLbls.includes('1T25');
+  const meta = IND_META[indKey];
+  const isLcr = LCR_INDS.has(indKey);
+  const insts = getInsts(indKey);
+
+  const horizonText = document.getElementById('sel-time').options[document.getElementById('sel-time').selectedIndex].text;
+  document.getElementById('ctrl-info').innerHTML = `<strong>${indices.length}</strong> trimestre${indices.length>1?'s':''}`;
+  document.getElementById('ind-note').textContent = meta.note;
+  document.getElementById('lbl-ts').textContent   = `Evolução Temporal — ${meta.label}`;
+  document.getElementById('lbl-avg').textContent  = `Comparativo de Médias — ${meta.label}`;
+  document.getElementById('stats-lbl').textContent     = horizonText;
+  document.getElementById('cons-table-lbl').textContent = horizonText;
+
+  // ── GRÁFICO DE LINHA (evolução trimestral) ──────────────────────
+  // ── Série média por trimestre (linha pontilhada cinza) ──
+  const tsPerInst = insts.map(inst=>getQuarterVals(indKey, inst, indices));
+  const tsMean = indices.map((_,i)=>{
+    const v = tsPerInst.map(a=>a[i]).filter(x=>x!=null && !isNaN(x));
+    return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null;
+  });
+  if(tsChart){tsChart.destroy();tsChart=null;}
+  tsChart = new Chart(document.getElementById('ts_chart'),{
+    type:'line',
+    data:{
+      labels: filtLbls,
+      datasets: [...insts.map(inst=>({
+        label: inst,
+        data: getQuarterVals(indKey, inst, indices),
+        borderColor: CORES[inst]||'#888',
+        backgroundColor: (CORES[inst]||'#888')+'18',
+        borderWidth:2, pointRadius:5, pointBackgroundColor:'#FFFFFF',
+        pointBorderColor: CORES[inst]||'#888', pointBorderWidth:2,
+        tension:.25, spanGaps:true
+      })), {
+        label:'Média (todas)',
+        data: tsMean,
+        borderColor:'rgba(120,120,120,0.95)',
+        backgroundColor:'transparent',
+        borderWidth:2, borderDash:[6,4],
+        pointRadius:3, pointHoverRadius:5, pointBackgroundColor:'#FFFFFF',
+        pointBorderColor:'rgba(120,120,120,0.95)', pointBorderWidth:2,
+        tension:.25, spanGaps:true, order:99
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{labels:{color:TXT,font:{size:11},boxWidth:12,padding:8}},
+        tooltip:tooltipCfg(isLcr),
+        annotation:{ annotations: showIfrs9 ? {
+          ifrs9:{
+            type:'line', scaleID:'x', value:'1T25',
+            borderColor:'rgba(120,120,120,0.85)', borderWidth:1, borderDash:[4,4],
+            label:{ display:true, content:'1T25 (IFRS 9)', position:'start',
+              backgroundColor:'rgba(107,114,128,0.92)', color:'#fff',
+              font:{size:9,weight:'normal'}, padding:3 }
+          }
+        } : {} }
+      },
+      scales:axisScales(isLcr)
+    }
+  });
+
+  // ── GRÁFICO DE BARRAS (valor agregado por instituição) ──────────
+  if(avgChart){avgChart.destroy();avgChart=null;}
+  const avgData = insts.map(inst => getAggVal(indKey, inst, indices));
+  const avgValid = avgData.filter(v=>v!=null && !isNaN(v));
+  const avgMean = avgValid.length ? avgValid.reduce((a,b)=>a+b,0)/avgValid.length : null;
+
+  avgChart = new Chart(document.getElementById('avg_chart'),{
+    type:'bar',
+    data:{
+      labels: insts,
+      datasets:[{
+        label: meta.label,
+        data: avgData,
+        backgroundColor: insts.map(i=>(CORES[i]||'#888')+'BB'),
+        borderColor: insts.map(i=>CORES[i]||'#888'),
+        borderWidth:1.5, borderRadius:3
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      layout:{padding:{top:22}},
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'#0A1931', borderColor:'#C5A880', borderWidth:1,
+          titleColor:'#C5A880', bodyColor:'#e8eaf6', padding:10,
+          callbacks:{label:ctx=>` Agregado: ${fmtVal(ctx.parsed.y,isLcr)}`}
+        },
+        annotation: (avgMean==null) ? {} : { annotations:{ media:{
+          type:'line', yMin:avgMean, yMax:avgMean,
+          borderColor:'rgba(120,120,120,0.9)', borderWidth:1.5, borderDash:[6,4],
+          label:{ display:true, content:'Média: '+fmtVal(avgMean,isLcr,1), position:'end',
+            backgroundColor:'rgba(107,114,128,0.92)', color:'#fff',
+            font:{size:9, weight:'normal'}, padding:3, xAdjust:-40, yAdjust:-10 }
+        }}}
+      },
+      scales:axisScales(isLcr)
+    },
+    plugins:[{
+      id:'avgBarLabels',
+      afterDatasetsDraw(chart){
+        const ctx=chart.ctx, meta=chart.getDatasetMeta(0);
+        ctx.save();
+        ctx.font='700 11.5px Arial,Helvetica,sans-serif';
+        ctx.fillStyle='#0A1931';
+        ctx.textAlign='center';
+        ctx.textBaseline='bottom';
+        meta.data.forEach((bar,i)=>{
+          const v=avgData[i];
+          if(v==null||isNaN(v)) return;
+          ctx.fillText(fmtVal(v,isLcr,1), bar.x, bar.y-5);
+        });
+        ctx.restore();
+      }
+    }]
+  });
+
+  // ── TABELA DE ESTATÍSTICAS (distribuição trimestral) ────────────
+  const tbody = document.getElementById('stats-tbody');
+  tbody.innerHTML = insts.map(inst=>{
+    const slice = getQuarterVals(indKey, inst, indices);
+    const n = countV(slice);
+    if(!n) return '';
+    const mn=meanV(slice), md=medianV(slice), mi=minV(slice), mx=maxV(slice), sd=stdV(slice);
+    return `<tr>
+      <td><span class="dot" style="background:${CORES[inst]||'#888'}"></span>${inst}</td>
+      <td>${fmtVal(mn,isLcr)}</td><td>${fmtVal(md,isLcr)}</td><td>${fmtVal(mi,isLcr)}</td><td>${fmtVal(mx,isLcr)}</td><td>${fmtVal(sd,isLcr)}</td><td>${n}</td>
+    </tr>`;
+  }).join('');
+
+  // ── SCATTER + DIAGNÓSTICO + TABELA CONSOLIDADA + KPI + RESUMO ──
+  if(isTimeChange || scatterChart===null){
+    updateScatter(indices);
+    updateDiagnostics(indices);
+    recalculateConsolidatedTable(indices);
+    buildKpi(indices);
+    updateExecSummary(indices);
+    updateExtraViews(indices);
+    buildScatterTable(indices);
+  }
+}
+
+// =============================================
+// KPI STRIP
+// =============================================
+function buildKpi(indices){
+  const strip = document.getElementById('kpi-strip');
+  if(!strip) return;
+  strip.innerHTML = INST_ALL.map(inst=>{
+    const roeAgg   = getAggVal('roe',   inst, indices);
+    const rarocAgg = getAggVal('raroc', inst, indices);
+    const c = CORES[inst]||'#888';
+    return `<div class="kpi" style="--ic:${c}">
+      <div class="kpi-inst"><span class="dot" style="background:${c}"></span>${inst}</div>
+      <div class="kpi-val">${roeAgg!==null ? fmtPct(roeAgg,1) : '—'}</div>
+      <div class="kpi-sub">ROE Anual. · RAROC: ${rarocAgg!==null ? fmtPct(rarocAgg,1) : '—'}</div>
+    </div>`;
+  }).join('');
+}
+
+// =============================================
+// RESUMO EXECUTIVO AUTOMATIZADO
+// =============================================
+function updateExecSummary(indices){
+  const selEl = document.getElementById('sel-time');
+  const periodLbl = selEl.options[selEl.selectedIndex].text;
+
+  // Atualiza label do summary
+  const lbl = document.getElementById('exec-period-lbl');
+  if(lbl) lbl.textContent = periodLbl;
+
+  // Helper: instituições rankeadas por indicador
+  function ranked(indKey, asc=false){
+    return getInsts(indKey)
+      .map(inst => ({ inst, val: getAggVal(indKey, inst, indices) }))
+      .filter(d => d.val !== null)
+      .sort((a,b) => asc ? a.val - b.val : b.val - a.val);
+  }
+
+  const B = inst => `<strong>${inst}</strong>`;
+  const P = txt => `<p>${txt}</p>`;
+  const n = indices.length;
+  const nLabel = n === 1 ? 'trimestre' : `${n} trimestres`;
+
+  let paras = [];
+
+  // ── ROE ──────────────────────────────────────────────────────
+  const roe = ranked('roe');
+  if(roe.length >= 2){
+    const top = roe[0], bot = roe[roe.length-1];
+    const avg = roe.reduce((s,d)=>s+d.val,0)/roe.length;
+    let t = `<strong>Rentabilidade (ROE Anualizado):</strong> `;
+    t += `${B(top.inst)} liderou com ${fmtPct(top.val,1)} de ROE anualizado no período (${nLabel}), `;
+    t += `${fmtPct(top.val - avg, 1).replace('-','').replace('+','')} acima da média do grupo (${fmtPct(avg,1)}). `;
+    if(roe.length > 2){
+      const second = roe[1];
+      t += `${B(second.inst)} ocupou a segunda posição com ${fmtPct(second.val,1)}. `;
+    }
+    t += `${B(bot.inst)} registrou o menor retorno no período (${fmtPct(bot.val,1)}).`;
+    paras.push(P(t));
+  }
+
+  // ── EFICIÊNCIA ───────────────────────────────────────────────
+  const ef = ranked('ef', true); // menor = melhor
+  if(ef.length >= 2){
+    const top = ef[0], bot = ef[ef.length-1];
+    let t = `<strong>Eficiência Operacional:</strong> `;
+    t += `${B(top.inst)} apresentou o melhor índice de custo-receita (${fmtPct(top.val,1)} — quanto menor, mais eficiente). `;
+    if(ef.length > 2){
+      t += `${B(ef[1].inst)} ficou em segundo (${fmtPct(ef[1].val,1)}). `;
+    }
+    t += `${B(bot.inst)} registrou o maior índice de despesa relativa (${fmtPct(bot.val,1)}).`;
+    paras.push(P(t));
+  }
+
+  // ── NPL ──────────────────────────────────────────────────────
+  const npl = ranked('npl', true); // menor = melhor
+  if(npl.length >= 1){
+    let t = `<strong>Inadimplência (NPL &gt; 90 dias):</strong> `;
+    if(npl.length >= 2){
+      t += `${B(npl[0].inst)} manteve a menor inadimplência (${fmtPct(npl[0].val,2)}) e ${B(npl[npl.length-1].inst)} a maior (${fmtPct(npl[npl.length-1].val,2)}). `;
+    } else {
+      t += `${B(npl[0].inst)} registrou ${fmtPct(npl[0].val,2)}. `;
+    }
+    t += `Cálculo ponderado: Σ(NPL &gt; 90) ÷ Σ(Carteira Expandida). Escopo (auto-derivado): ${npl.map(d=>d.inst).join(', ')}.`;
+    paras.push(P(t));
+  }
+
+  // ── BASILEIA ─────────────────────────────────────────────────
+  const bas = ranked('bas');
+  if(bas.length >= 2){
+    const top = bas[0], bot = bas[bas.length-1];
+    const allOk = bas.every(d => d.val >= 0.105);
+    let t = `<strong>Índice de Basileia:</strong> `;
+    t += `${B(top.inst)} liderou em capitalização regulatória (${fmtPct(top.val,1)}), `;
+    t += `seguido por ${B(bas[1].inst)} (${fmtPct(bas[1].val,1)}). `;
+    t += `${B(bot.inst)} registrou o menor índice (${fmtPct(bot.val,1)}). `;
+    t += allOk
+      ? `Todas as instituições permaneceram acima do mínimo regulatório de 10,5% no período.`
+      : `<em>Atenção: ao menos uma instituição apresentou índice abaixo de 10,5% em algum trimestre do período selecionado.</em>`;
+    paras.push(P(t));
+  }
+
+  // ── LCR ──────────────────────────────────────────────────────
+  const lcr = ranked('lcr');
+  if(lcr.length >= 2){
+    const top = lcr[0], bot = lcr[lcr.length-1];
+    let t = `<strong>LCR — Liquidez de Curto Prazo:</strong> `;
+    t += `${B(top.inst)} apresentou maior folga de liquidez (${fmtX(top.val,2)}). `;
+    t += `${B(bot.inst)} registrou o menor índice do grupo (${fmtX(bot.val,2)}), ainda acima do mínimo de 1,00x. `;
+    t += `Escopo (auto-derivado): ${lcr.map(d=>d.inst).join(', ')}.`;
+    paras.push(P(t));
+  }
+
+
+  // ── NIM ──────────────────────────────────────────────────────
+  const nim = ranked('nim');
+  if(nim.length >= 1){
+    const top = nim[0];
+    let t = `<strong>NIM — Net Interest Margin (Anualizado):</strong> `;
+    t += `${B(top.inst)} apresentou a maior margem líquida de juros sobre a carteira expandida (${fmtPct(top.val,1)}). `;
+    if(nim.length >= 2){
+      const bot = nim[nim.length-1];
+      t += `${B(bot.inst)} registrou a menor (${fmtPct(bot.val,1)}). `;
+    }
+    t += `Anualizado pela mesma convenção do ROE/RAROC. Escopo (auto-derivado): ${nim.map(d=>d.inst).join(', ')}.`;
+    paras.push(P(t));
+  }
+
+  // ── RAROC ────────────────────────────────────────────────────
+  const raroc = ranked('raroc');
+  if(raroc.length >= 2){
+    const top = raroc[0], bot = raroc[raroc.length-1];
+    const tradTop = raroc.find(d => d.inst !== 'Nubank');
+    let t = `<strong>RAROC Proxy Anualizado:</strong> `;
+    t += `${B(top.inst)} liderou o retorno sobre capital regulatório (${fmtPct(top.val,1)}). `;
+    if(top.inst === 'Nubank' && tradTop){
+      t += `Entre os bancos tradicionais, ${B(tradTop.inst)} foi o destaque (${fmtPct(tradTop.val,1)}). `;
+    }
+    t += `${B(bot.inst)} registrou o menor RAROC do grupo (${fmtPct(bot.val,1)}).`;
+    paras.push(P(t));
+  }
+
+  // ── VOLATILIDADE ─────────────────────────────────────────────
+  if(n > 1){
+    // Computa desvio-padrão do ROE trimestral por instituição
+    const vols = INST_ALL.map(inst => ({
+      inst,
+      sd: stdV(getQuarterVals('roe', inst, indices))
+    })).filter(d => d.sd !== null).sort((a,b) => b.sd - a.sd);
+    if(vols.length >= 2){
+      const mosVol = vols[0], lessVol = vols[vols.length-1];
+      let t = `<strong>Volatilidade (ROE Trimestral):</strong> `;
+      t += `${B(mosVol.inst)} apresentou maior variabilidade de retorno no período (desvio-padrão: ${fmtPct(mosVol.sd,1)}). `;
+      t += `${B(lessVol.inst)} registrou a série mais estável (desvio-padrão: ${fmtPct(lessVol.sd,1)}).`;
+      paras.push(P(t));
+    }
+  }
+
+  const container = document.getElementById('exec-text');
+  if(container) container.innerHTML = paras.join('');
+}
+
+// =============================================
+// RUNTIME BOOTSTRAP
+// =============================================
+// =============================================
+// MATRIZES DE RISCO — 3 NOVAS VISÕES (config-driven)
+// Reaproveitam getAggVal/getQuarterVals, filtros de Horizonte (sel-time)
+// e Instituições (getScatterInsts) e o estilo dos cards atuais.
+// =============================================
+const EXTRA_VIEWS = [
+  { p:'v1', xKey:'npl', yKey:'nim',
+    xLabel:'NPL — Inadimplência > 90d (%)', yLabel:'NIM Anualizado (%)',
+    xShort:'NPL', yShort:'NIM',
+    intro:'Relaciona a margem financeira (NIM) ao risco de crédito (NPL): margens elevadas só são saudáveis quando não dependem de carteiras de alta inadimplência.',
+    quads:{
+      hi_lo:{cls:'lideres',    title:'Margem Sustentável',   desc:'NIM alto e NPL baixo — margem saudável, sem depender de risco elevado.'},
+      hi_hi:{cls:'alavancada', title:'Aposta de Alto Risco', desc:'NIM alto sustentado por NPL alto — a margem precifica risco de crédito elevado.'},
+      lo_lo:{cls:'atencao',    title:'Otimização de Capital',desc:'NIM baixo com NPL baixo — perfil conservador, foco em volume e eficiência de capital.'},
+      lo_hi:{cls:'recuperacao',title:'Margem Pressionada',   desc:'NIM baixo e NPL alto — margem comprimida sob risco de crédito (zona de alerta).'}
+    }},
+  { p:'v2', xKey:'npl', yKey:'ef',
+    xLabel:'NPL — Inadimplência > 90d (%)', yLabel:'Índice de Eficiência — Cost-to-Income (%)',
+    xShort:'NPL', yShort:'Efic.',
+    intro:'"Efeito Tesoura": verifica se o esforço por eficiência operacional caminha junto com a inadimplência. No índice de eficiência, menor é melhor.',
+    quads:{
+      lo_lo:{cls:'lideres',    title:'Eficiência Saudável', desc:'EF baixo (eficiente) e NPL baixo — custo controlado sem deterioração de crédito.'},
+      lo_hi:{cls:'alavancada', title:'Eficiência sob Risco',desc:'EF baixo, mas NPL alto — corte de custos convivendo com inadimplência elevada (a tesoura se abre).'},
+      hi_lo:{cls:'atencao',    title:'Custo Elevado',       desc:'EF alto (ineficiente) com NPL baixo — espaço para ganho de eficiência sem pressão de risco.'},
+      hi_hi:{cls:'recuperacao',title:'Pressão Dupla',       desc:'EF alto e NPL alto — ineficiência e risco de crédito simultâneos (zona de alerta).'}
+    }},
+  { p:'v3', xKey:'npl', yKey:'raroc',
+    xLabel:'NPL — Inadimplência > 90d (%)', yLabel:'RAROC Anualizado (%)',
+    xShort:'NPL', yShort:'RAROC',
+    intro:'Sensibilidade do retorno ajustado ao risco à inadimplência. Espera-se relação inversa: quanto maior o NPL, mais o risco de crédito penaliza o RAROC.',
+    quads:{
+      hi_lo:{cls:'lideres',    title:'Retorno Resiliente',          desc:'RAROC alto com NPL baixo — rentabilidade ajustada ao risco preservada.'},
+      hi_hi:{cls:'alavancada', title:'Retorno Pressionado por Risco',desc:'RAROC alto apesar de NPL alto — retorno bancando risco de crédito elevado.'},
+      lo_lo:{cls:'atencao',    title:'Baixo Risco, Baixo Retorno',  desc:'RAROC baixo com NPL baixo — perfil conservador de baixo retorno.'},
+      lo_hi:{cls:'recuperacao',title:'Risco Penaliza Retorno',      desc:'NPL alto e RAROC baixo — risco de crédito corroendo a rentabilidade ajustada (foco da visão).'}
+    }}
+];
+
+let extraCharts = {};
+function qKey(yHigh,xHigh){ return (yHigh?'hi':'lo')+'_'+(xHigh?'hi':'lo'); }
+
+function buildPtsXY(xKey,yKey,indices){
+  const sel = getScatterInsts();
+  return INST_ALL.filter(i=>sel.includes(i)).map(inst=>({
+    x:getAggVal(xKey,inst,indices), y:getAggVal(yKey,inst,indices), inst
+  })).filter(p=>p.x!==null && p.y!==null);
+}
+
+function renderExtraScatter(cfg, pts, avgX, avgY){
+  if(extraCharts[cfg.p]){ extraCharts[cfg.p].destroy(); extraCharts[cfg.p]=null; }
+  const ctx=document.getElementById(cfg.p+'_chart');
+  if(!ctx || !pts.length) return;
+  const xs=pts.map(p=>p.x), ys=pts.map(p=>p.y);
+  extraCharts[cfg.p]=new Chart(ctx,{
+    type:'scatter',
+    data:{datasets: pts.map(p=>({
+      label:p.inst, data:[{x:p.x,y:p.y}],
+      backgroundColor:hexRgba(CORES[p.inst]||'#888',0.6),
+      borderColor:CORES[p.inst]||'#888', borderWidth:2, pointRadius:18, pointHoverRadius:22
+    }))},
+    options:{ responsive:true, maintainAspectRatio:false, animation:false,
+      plugins:{ legend:{display:false},
+        tooltip:{ backgroundColor:'#0A1931',borderColor:'#C5A880',borderWidth:1,
+          titleColor:'#C5A880',bodyColor:'#e8eaf6',padding:10,
+          callbacks:{ title:items=>items[0].dataset.label,
+            label:c=>[`  ${cfg.xShort}: ${fmtPct(c.parsed.x)}`,`  ${cfg.yShort}: ${fmtPct(c.parsed.y)}`] } },
+        annotation:{ annotations:{
+          lx:{type:'line',xMin:avgX,xMax:avgX,borderColor:'rgba(197,168,128,0.9)',borderWidth:1.5,borderDash:[5,4]},
+          ly:{type:'line',yMin:avgY,yMax:avgY,borderColor:'rgba(197,168,128,0.9)',borderWidth:1.5,borderDash:[5,4]}
+        }}
+      },
+      scales:{
+        x:{ min:Math.floor((Math.min(...xs)-0.01)*100)/100, max:Math.ceil((Math.max(...xs)+0.01)*100)/100,
+            title:{display:true,text:cfg.xLabel,color:TXT,font:{size:11}},
+            ticks:{color:TXT,font:{size:10},callback:v=>(v*100).toFixed(1)+'%'}, grid:{color:GRID} },
+        y:{ min:Math.floor((Math.min(...ys)-0.02)*100)/100, max:Math.ceil((Math.max(...ys)+0.02)*100)/100,
+            title:{display:true,text:cfg.yLabel,color:TXT,font:{size:11}},
+            ticks:{color:TXT,font:{size:10},callback:v=>(v*100).toFixed(1)+'%'}, grid:{color:GRID} }
+      }
+    }
+  });
+}
+
+function buildExtraDiag(cfg, pts, avgX, avgY){
+  const el=document.getElementById(cfg.p+'-diag'); if(!el) return;
+  if(!pts.length){ el.innerHTML='<p class="diag-empty">Sem dados para o período/seleção atual.</p>'; return; }
+  const map={hi_lo:[],hi_hi:[],lo_lo:[],lo_hi:[]};
+  pts.forEach(p=>{ map[qKey(p.y>=avgY, p.x>=avgX)].push(p.inst); });
+  const blocks=Object.entries(map).filter(([,n])=>n.length).map(([k,nms])=>{
+    const q=cfg.quads[k];
+    const dots=nms.map(n=>`<span style="display:inline-flex;align-items:center;gap:4px;margin-right:8px"><span style="width:8px;height:8px;border-radius:50%;background:${CORES[n]||'#888'};display:inline-block"></span><strong>${n}</strong></span>`).join('');
+    return `<div class="diag-q ${q.cls}"><strong>${q.title}</strong>${dots}<span style="font-size:11px;color:inherit;opacity:.85">${q.desc}</span></div>`;
+  }).join('');
+  el.innerHTML =
+    `<p style="font-size:12px;color:#374151;line-height:1.7;margin-bottom:10px">${cfg.intro} <span style="color:var(--light)">Cortes nas médias do período — ${cfg.xShort}: ${fmtPct(avgX)} · ${cfg.yShort}: ${fmtPct(avgY)}.</span></p>` +
+    (blocks ? `<div class="diag-quadrant">${blocks}</div>` : '<p class="diag-empty">Sem classificação disponível.</p>');
+}
+
+function buildExtraTable(cfg, indices){
+  const sel=getScatterInsts();
+  const insts=INST_ALL.filter(i=>sel.includes(i));
+  const qlabels=indices.map(i=>LABELS[i]);
+  const thead=document.getElementById(cfg.p+'-thead');
+  const tbody=document.getElementById(cfg.p+'-tbody');
+  if(!thead||!tbody) return;
+  thead.innerHTML=`<tr><th>Instituição</th><th>Indicador</th>${qlabels.map(q=>`<th>${q}</th>`).join('')}</tr>`;
+  tbody.innerHTML=insts.map(inst=>{
+    const xv=getQuarterVals(cfg.xKey,inst,indices);
+    const yv=getQuarterVals(cfg.yKey,inst,indices);
+    const cX=xv.map(v=>`<td>${v===null?'<span class="na">—</span>':fmtPct(v)}</td>`).join('');
+    const cY=yv.map(v=>`<td>${v===null?'<span class="na">—</span>':fmtPct(v)}</td>`).join('');
+    return `<tr><td rowspan="2"><span class="dot" style="background:${CORES[inst]||'#888'}"></span>${inst}</td><td>${cfg.xShort}</td>${cX}</tr>`+
+           `<tr><td>${cfg.yShort}</td>${cY}</tr>`;
+  }).join('');
+}
+
+function updateExtraViews(indices){
+  const selEl=document.getElementById('sel-time');
+  const periodLbl=selEl?selEl.options[selEl.selectedIndex].text:'';
+  EXTRA_VIEWS.forEach(cfg=>{
+    const pts=buildPtsXY(cfg.xKey,cfg.yKey,indices);
+    const lbl=document.getElementById(cfg.p+'-lbl'); if(lbl) lbl.textContent=periodLbl;
+    const dlbl=document.getElementById(cfg.p+'-diag-lbl'); if(dlbl) dlbl.textContent=periodLbl;
+    const ref=document.getElementById(cfg.p+'-ref');
+    if(!pts.length){
+      if(ref) ref.textContent='Sem dados para o período/seleção atual.';
+      if(extraCharts[cfg.p]){ extraCharts[cfg.p].destroy(); extraCharts[cfg.p]=null; }
+      buildExtraDiag(cfg,pts,0,0); buildExtraTable(cfg,indices); return;
+    }
+    const avgX=pts.reduce((s,p)=>s+p.x,0)/pts.length;
+    const avgY=pts.reduce((s,p)=>s+p.y,0)/pts.length;
+    if(ref) ref.textContent=`Médias do período — ${cfg.xShort}: ${fmtPct(avgX)} · ${cfg.yShort}: ${fmtPct(avgY)} (linhas pontilhadas = cortes dos quadrantes)`;
+    renderExtraScatter(cfg,pts,avgX,avgY);
+    buildExtraDiag(cfg,pts,avgX,avgY);
+    buildExtraTable(cfg,indices);
+  });
+}
+
+updateAll(true);
+
+// ══════════════════════════════════════════════════════════════════
+// SESSÃO ECONOMÉTRICA — Engine JS (OLS, FE, RE, Hausman, Diagnósticos)
+// ══════════════════════════════════════════════════════════════════
+// REGRESSÕES OLS SIMPLES — Motor da Rentabilidade & do Risco Regulatório
+// Calcula em tempo real a partir do objeto D já carregado no dashboard
+// ══════════════════════════════════════════════════════════════════
+
+// ── Utilidades ────────────────────────────────────────────────────
+const INST_ALL_OLS = ['Bradesco','Itaú Unibanco','Banco do Brasil','Caixa Econômica','Nubank'];
+const CORES_OLS = {
+  'Bradesco':'#CC0000','Itaú Unibanco':'#FF6200',
+  'Banco do Brasil':'#E8B000','Caixa Econômica':'#0072BC','Nubank':'#820AD1'
+};
+
+function hexAlpha(hex, a){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+// ── Grupos de instituições para o filtro OLS ─────────────────────
+const OLS_GROUPS = {
+  all:      ['Bradesco','Itaú Unibanco','Banco do Brasil','Caixa Econômica','Nubank'],
+  privados: ['Bradesco','Itaú Unibanco'],
+  publicos: ['Banco do Brasil','Caixa Econômica'],
+  fintech:  ['Nubank'],
+  priv_fin: ['Bradesco','Itaú Unibanco','Nubank'],
+  pub_priv: ['Banco do Brasil','Caixa Econômica','Bradesco','Itaú Unibanco'],
+  pub_fin:  ['Banco do Brasil','Caixa Econômica','Nubank'],
+  bradesco: ['Bradesco'],
+  itau:     ['Itaú Unibanco'],
+  bb:       ['Banco do Brasil'],
+  caixa:    ['Caixa Econômica'],
+  nubank:   ['Nubank'],
+};
+
+// ── Monta pares lendo filtros de inst. e horizonte ─────────────
+const XCFG_EF = {
+  short:'EF',
+  axis:'Índice de Eficiência — Cost-to-Income (%)',
+  varName:'índice de Eficiência Operacional (EF)',
+  sign:(res,depLabel)=> res.b < 0
+    ? `Negativo ✓ — coerente com a teoria financeira. Maior eficiência (EF menor) = menor custo relativo = maior ${depLabel}. O modelo confirma a hipótese central do trabalho.`
+    : `Positivo — verifique a escala: EF cresce com ineficiência. Rever direção esperada.`
+};
+const XCFG_NPL_NIM = {
+  short:'NPL', axis:'NPL — Inadimplência > 90d (%)', varName:'NPL (Inadimplência > 90 dias)',
+  sign:(res,depLabel)=> res.b >= 0
+    ? `Positivo — bancos com maior inadimplência tendem a operar margens (NIM) mais altas: precificação baseada em risco (risk-based pricing); a margem remunera o risco de crédito assumido.`
+    : `Negativo — inadimplência mais alta acompanha margens menores, sugerindo que o risco de crédito corrói a margem líquida em vez de ser por ela compensado.`
+};
+const XCFG_NPL_EF = {
+  short:'NPL', axis:'NPL — Inadimplência > 90d (%)', varName:'NPL (Inadimplência > 90 dias)',
+  sign:(res,depLabel)=> res.b >= 0
+    ? `Positivo — maior inadimplência associa-se a pior eficiência (índice maior): provisões e custos de recuperação de crédito pressionam a relação custo/receita.`
+    : `Negativo — maior inadimplência associa-se a melhor índice de eficiência, relação contraintuitiva (possível efeito de composição/escala) que merece cautela na leitura.`
+};
+const XCFG_NPL_RAROC = {
+  short:'NPL', axis:'NPL — Inadimplência > 90d (%)', varName:'NPL (Inadimplência > 90 dias)',
+  sign:(res,depLabel)=> res.b < 0
+    ? `Negativo ✓ — coerente com a tese central: maior risco de crédito (NPL) penaliza o retorno ajustado ao risco (RAROC), confirmando a relação inversa esperada.`
+    : `Positivo — RAROC cresce com a inadimplência, relação atípica; verifique a composição da amostra (ex.: fintech com NPL e RAROC simultaneamente elevados).`
+};
+
+// Monta os pares das Regressões 3-5 (NPL como variável explicativa),
+// reusando os MESMOS seletores de instituição e horizonte.
+function buildNPLData(){
+  const instKey=(document.getElementById('sel-scatter-inst')||{value:'all'}).value;
+  const timeKey=(document.getElementById('sel-time')||{value:'all'}).value;
+  const activeInsts=OLS_GROUPS[instKey]||INST_ALL_OLS;
+  const indices=getIdx(timeKey);
+  const pNimNpl=[], pEfNpl=[], pRarocNpl=[];
+  activeInsts.forEach(inst=>{ indices.forEach(t=>{
+    const npl90=(D.npl90[inst]||[])[t], cce=(D.cce[inst]||[])[t];
+    if(npl90==null||cce==null||cce===0) return;
+    const npl=npl90/cce, q=D.labels[t];
+    const mfb=(D.mfb[inst]||[])[t];
+    if(mfb!=null){ const nim=mfb/cce*4; if(!isNaN(nim)) pNimNpl.push({inst,q,t,x:npl,y:nim}); }
+    const dO=(D.despOp[inst]||[])[t], rO=(D.recOp[inst]||[])[t];
+    if(dO!=null && rO!=null && rO!==0){ const ef=Math.abs(dO)/Math.abs(rO); if(!isNaN(ef)) pEfNpl.push({inst,q,t,x:npl,y:ef}); }
+    const llr=(D.llr[inst]||[])[t], pr=(D.pr[inst]||[])[t];
+    if(llr!=null && pr!=null && pr!==0){ const raroc=llr/pr*4; if(!isNaN(raroc)) pRarocNpl.push({inst,q,t,x:npl,y:raroc}); }
+  });});
+  const badge=document.getElementById('ols-badge-npl');
+  if(badge) badge.textContent=`${pRarocNpl.length} obs. · ${activeInsts.length} inst.`;
+  return {pNimNpl,pEfNpl,pRarocNpl,activeInsts};
+}
+
+function buildOLSData(){
+  const instKey = (document.getElementById('sel-scatter-inst')||{value:'all'}).value;
+  const timeKey = (document.getElementById('sel-time')||{value:'all'}).value;
+  const activeInsts = OLS_GROUPS[instKey] || INST_ALL_OLS;
+  const indices = getIdx(timeKey);
+
+  const pairs1=[], pairs2=[];
+  activeInsts.forEach(inst=>{
+    indices.forEach(t=>{
+      const llr=(D.llr[inst]||[])[t], plr=(D.plr[inst]||[])[t];
+      const pr=(D.pr[inst]||[])[t];
+      const despOp=(D.despOp[inst]||[])[t], recOp=(D.recOp[inst]||[])[t];
+      if(llr==null||plr==null||pr==null) return;
+      if(despOp==null||recOp==null||recOp===0) return;
+      const ef = Math.abs(despOp)/Math.abs(recOp);
+      if(isNaN(ef)) return;
+      const roe  = llr/plr*4;
+      const raroc= llr/pr*4;
+      if(isNaN(roe)||isNaN(raroc)) return;
+      pairs1.push({inst,q:D.labels[t],t,x:ef,y:roe});
+      pairs2.push({inst,q:D.labels[t],t,x:ef,y:raroc});
+    });
+  });
+
+  // Atualiza badge
+  const badgeEl = document.getElementById('ols-badge');
+  if(badgeEl) badgeEl.textContent = `${pairs1.length} obs. · ${activeInsts.length} inst.`;
+
+  return {pairs1, pairs2, activeInsts};
+}
+
+// ── OLS Simples: y = a + b*x ──────────────────────────────────────
+function olsSimple(pairs){
+  const n = pairs.length;
+  if(n < 3) return null;
+  const xs = pairs.map(p=>p.x), ys = pairs.map(p=>p.y);
+  const xm = xs.reduce((a,b)=>a+b,0)/n;
+  const ym = ys.reduce((a,b)=>a+b,0)/n;
+  const Sxx = xs.reduce((s,x)=>s+(x-xm)**2,0);
+  const Sxy = pairs.reduce((s,p)=>s+(p.x-xm)*(p.y-ym),0);
+  const b   = Sxy/Math.max(Sxx,1e-15);
+  const a   = ym - b*xm;
+
+  const yhat  = pairs.map(p=>a+b*p.x);
+  const resid = ys.map((y,i)=>y-yhat[i]);
+  const SSres = resid.reduce((s,e)=>s+e*e,0);
+  const SStot = ys.reduce((s,y)=>s+(y-ym)**2,0);
+  const r2    = 1 - SSres/Math.max(SStot,1e-15);
+  const r2adj = 1 - (1-r2)*(n-1)/Math.max(n-2,1);
+
+  // SE do coeficiente β
+  const s2  = SSres/Math.max(n-2,1);
+  const seb = Math.sqrt(s2/Math.max(Sxx,1e-15));
+  const sea = Math.sqrt(s2*(1/n + xm*xm/Math.max(Sxx,1e-15)));
+
+  // t-stats e p-valores (bilateral)
+  const tb = b/Math.max(seb,1e-15);
+  const ta = a/Math.max(sea,1e-15);
+  const pv = t=>{ // approx Cornish-Fisher bilateral
+    const x  = (n-2)/((n-2)+t*t);
+    const bt = ibeta(Math.max((n-2)/2,0.5), 0.5, x);
+    return Math.min(1, Math.max(0, bt));
+  };
+  const pb = pv(Math.abs(tb)), pa = pv(Math.abs(ta));
+
+  // F-stat
+  const F  = (SStot-SSres)/1 / Math.max(SSres/(n-2),1e-15);
+  const pF = 1 - fBeta(1, n-2, F);
+
+  // Durbin-Watson
+  const ed = resid.slice(1).map((e,i)=>e-resid[i]);
+  const dw = ed.reduce((s,e)=>s+e*e,0)/Math.max(SSres,1e-15);
+
+  // Correlação de Pearson
+  const r  = Sxy/Math.sqrt(Math.max(Sxx*SStot,1e-30));
+
+  return {a,b,sea,seb,ta,tb,pa,pb,r2,r2adj,F,pF,dw,r,n,xm,ym,resid,yhat};
+}
+
+// ── Efeitos Fixos por instituição — estimador Within ─────────────
+// Transformação within: Ỹ = Y_it − Ȳ_i ; X̃ = X_it − X̄_i
+// Absorve a heterogeneidade fixa de cada banco e remove o componente
+// de nível persistente — principal fonte da autocorrelação do Pooled.
+function olsFixedEffects(pairs){
+  const n = pairs.length;
+  const grp = {};
+  pairs.forEach(p=>{ (grp[p.inst] || (grp[p.inst]=[])).push(p); });
+  const groups = Object.keys(grp);
+  const G = groups.length;
+  if(n < 3 || (n - G - 1) < 1) return null;   // FE exige variação intra-grupo
+
+  // Médias por grupo (instituição)
+  const gm = {};
+  groups.forEach(g=>{
+    const arr = grp[g];
+    gm[g] = { mx: arr.reduce((s,p)=>s+p.x,0)/arr.length,
+              my: arr.reduce((s,p)=>s+p.y,0)/arr.length,
+              n : arr.length };
+  });
+
+  // Séries demeanadas (ordem grupo→tempo preservada p/ Durbin-Watson)
+  const xt=[], yt=[];
+  pairs.forEach(p=>{ xt.push(p.x - gm[p.inst].mx); yt.push(p.y - gm[p.inst].my); });
+
+  const Sxx = xt.reduce((s,x)=>s+x*x,0);
+  const Sxy = xt.reduce((s,x,i)=>s+x*yt[i],0);
+  const Syy = yt.reduce((s,y)=>s+y*y,0);
+  const b   = Sxy/Math.max(Sxx,1e-15);
+
+  const residW = yt.map((y,i)=> y - b*xt[i]);
+  const SSres  = residW.reduce((s,e)=>s+e*e,0);
+  const SStot  = Syy;                              // variação total within
+  const r2     = 1 - SSres/Math.max(SStot,1e-15);  // R² within
+  const dfres  = n - G - 1;                         // perde G interceptos + slope
+  const r2adj  = 1 - (1-r2)*(n-1)/Math.max(dfres,1);
+
+  const s2  = SSres/Math.max(dfres,1);
+  const seb = Math.sqrt(s2/Math.max(Sxx,1e-15));
+  const tb  = b/Math.max(seb,1e-15);
+  const pv  = t=>{ const x=(dfres)/((dfres)+t*t); return Math.min(1,Math.max(0, ibeta(Math.max(dfres/2,0.5),0.5,x))); };
+  const pb  = pv(Math.abs(tb));
+
+  const F  = (SStot-SSres)/1 / Math.max(SSres/Math.max(dfres,1),1e-15);
+  const pF = 1 - fBeta(1, Math.max(dfres,1), F);
+
+  // Durbin-Watson de painel: diferenças apenas DENTRO de cada instituição
+  // (não cruza fronteiras de grupo — estatística apropriada para painel/FE)
+  let dwNum=0;
+  for(let i=1;i<residW.length;i++){ if(pairs[i].inst===pairs[i-1].inst) dwNum+=(residW[i]-residW[i-1])**2; }
+  const dw = dwNum/Math.max(SSres,1e-15);
+
+  const r = Sxy/Math.sqrt(Math.max(Sxx*Syy,1e-30));   // correlação within
+
+  // Médias gerais p/ reta no centroide e efeitos fixos α_i
+  const xm = pairs.reduce((s,p)=>s+p.x,0)/n;
+  const ym = pairs.reduce((s,p)=>s+p.y,0)/n;
+  const a  = ym - b*xm;                               // intercepto do centroide (reta)
+  const yhat = pairs.map(p=>a+b*p.x);
+  const fe = groups.map(g=>({inst:g, alpha: gm[g].my - b*gm[g].mx, n:gm[g].n}))
+                   .sort((A,B)=>B.alpha-A.alpha);
+
+  return {a,b,sea:null,seb,ta:null,tb,pa:null,pb,r2,r2adj,F,pF,dw,r,n,G,xm,ym,
+          resid:residW,yhat,fe,s2,Sxx,dfres,within:true};
+}
+
+// Beta incompleta (para t e F p-valores) ─────────────────────────
+function _lgam(x){
+  const c=[76.18009172947146,-86.50532032941677,24.01409824083091,
+           -1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
+  let y=x,t=x+5.5; t-=(x+0.5)*Math.log(t);
+  let s=1.000000000190015,yy=x;
+  for(const cc of c){yy+=1;s+=cc/yy;}
+  return -t+Math.log(2.5066282746310005*s/x);
+}
+function _bcf(a,b,x){
+  let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;
+  if(Math.abs(d)<1e-30)d=1e-30; d=1/d; let h=d;
+  for(let m=1;m<=200;m++){
+    const m2=2*m;
+    let aa=m*(b-m)*x/((qam+m2)*(a+m2));
+    d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;
+    c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;
+    d=1/d;h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));
+    d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;
+    c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;
+    d=1/d;const delta=d*c;h*=delta;
+    if(Math.abs(delta-1)<3e-7)break;
+  }
+  return h;
+}
+function ibeta(a,b,x){
+  if(x<=0)return 0;if(x>=1)return 1;
+  const lb=_lgam(a)+_lgam(b)-_lgam(a+b);
+  const pre=Math.exp(a*Math.log(x)+b*Math.log(1-x)-lb);
+  return x<(a+1)/(a+b+2)?pre*_bcf(a,b,x)/a:1-pre*_bcf(b,a,1-x)/b;
+}
+function fBeta(df1,df2,F){
+  if(F<=0)return 0;
+  return 1-ibeta(df2/2,df1/2,df2/(df2+df1*F));
+}
+
+// ── Formatos ──────────────────────────────────────────────────────
+function sigStr(p){
+  if(p<0.001)return '*** <span style="font-size:9px;color:var(--muted)">(p<0,001)</span>';
+  if(p<0.01) return `*** <span style="font-size:9px;color:var(--muted)">(p=${p.toFixed(3)})</span>`;
+  if(p<0.05) return `** <span style="font-size:9px;color:var(--muted)">(p=${p.toFixed(3)})</span>`;
+  if(p<0.10) return `* <span style="font-size:9px;color:var(--muted)">(p=${p.toFixed(3)})</span>`;
+  return `<span style="font-size:9px;color:var(--muted)">(p=${p.toFixed(3)})</span>`;
+}
+function sigColor(p){ return p<0.05?'#b91c1c':p<0.10?'#b45309':'#6b7280'; }
+
+// ── Linha de regressão: gera pontos para o range X ────────────────
+function regrLine(res, xs){
+  const xmin=Math.min(...xs)-0.02, xmax=Math.max(...xs)+0.02;
+  return [{x:xmin,y:res.a+res.b*xmin},{x:xmax,y:res.a+res.b*xmax}];
+}
+
+// ── Análise comparativa por instituição ─────────────────────────
+function buildComparTable(pairs, res, depLabel, activeInsts, xShort){
+  if(!res) return '';
+  xShort = xShort || 'EF';
+  const rows = activeInsts.map(inst=>{
+    const pts = pairs.filter(p=>p.inst===inst);
+    if(!pts.length) return null;
+    const meanX  = pts.reduce((s,p)=>s+p.x,0)/pts.length;
+    const meanY  = pts.reduce((s,p)=>s+p.y,0)/pts.length;
+    const meanYh = pts.reduce((s,p)=>s+(res.a+res.b*p.x),0)/pts.length;
+    const meanR  = meanY - meanYh;
+    const maxR   = pts.reduce((b,p)=>(p.y-res.a-res.b*p.x)>(b.y-res.a-res.b*b.x)?p:b, pts[0]);
+    const minR   = pts.reduce((b,p)=>(p.y-res.a-res.b*p.x)<(b.y-res.a-res.b*b.x)?p:b, pts[0]);
+    return {inst, meanX, meanY, meanYh, meanR, n:pts.length, maxR, minR};
+  }).filter(Boolean).sort((a,b)=>b.meanR-a.meanR);
+  if(!rows.length) return '';
+
+  const fmt  = v => (v>=0?'+':'')+(v*100).toFixed(1)+'%';
+  const fabs = v => (v*100).toFixed(1)+'%';
+  const DOT  = inst => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${CORES_OLS[inst]||'#888'};margin-right:5px;vertical-align:middle"></span>`;
+
+  let t = `<p style="font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.5px;margin:14px 0 6px">Análise Comparativa — ${depLabel}</p>`;
+  t += `<div class="tbl-wrap"><table style="width:100%;border-collapse:collapse;font-size:11.5px"><thead><tr>`;
+  ['Instituição',xShort+' Médio',depLabel+' Real','Previsto OLS','Resíduo Médio','Melhor Trim.','Pior Trim.','N'].forEach(h2=>{
+    const al = h2==='Instituição'?'left':'right';
+    t += `<th style="background:var(--navy);color:var(--gold);padding:6px 9px;text-align:${al};font-size:10px;white-space:nowrap">${h2}</th>`;
+  });
+  t += `</tr></thead><tbody>`;
+  rows.forEach((r,i)=>{
+    const rc = r.meanR>0.01?'#137333':r.meanR<-0.01?'#c5221f':'#374151';
+    const rb = r.meanR>0.01?'rgba(19,115,51,.08)':r.meanR<-0.01?'rgba(197,34,31,.08)':'transparent';
+    const mrR = r.maxR.y-res.a-res.b*r.maxR.x;
+    const mnR = r.minR.y-res.a-res.b*r.minR.x;
+    t += `<tr style="background:${i%2?'#f9fafb':'#fff'}">
+      <td style="padding:5px 9px;font-weight:600;color:var(--navy)">${DOT(r.inst)}${r.inst}</td>
+      <td style="padding:5px 9px;text-align:right">${fabs(r.meanX)}</td>
+      <td style="padding:5px 9px;text-align:right;font-weight:600">${fabs(r.meanY)}</td>
+      <td style="padding:5px 9px;text-align:right;color:var(--muted)">${fabs(r.meanYh)}</td>
+      <td style="padding:5px 9px;text-align:right;font-weight:700;color:${rc};background:${rb}">${fmt(r.meanR)}</td>
+      <td style="padding:5px 9px;text-align:right;font-size:10.5px">${r.maxR.q} (${fmt(mrR)})</td>
+      <td style="padding:5px 9px;text-align:right;font-size:10.5px">${r.minR.q} (${fmt(mnR)})</td>
+      <td style="padding:5px 9px;text-align:right;color:var(--muted)">${r.n}</td>
+    </tr>`;
+  });
+  t += `</tbody></table></div>`;
+  t += `<p style="font-size:10.5px;color:var(--light);margin-top:5px">Verde = acima da reta OLS (melhor que o previsto) &nbsp;·&nbsp; Vermelho = abaixo da reta.</p>`;
+
+  // Direcionamento automático
+  const mel = rows[0], pior = rows[rows.length-1];
+  t += `<div class="ols-interp" style="margin-top:10px">
+    <strong>Direcionamento:</strong>
+    <strong style="color:${CORES_OLS[mel.inst]||'#333'}">${mel.inst}</strong>
+    performa <em>acima do esperado</em> dado seu nível de ${xShort} (resíduo médio: ${fmt(mel.meanR)})${mel.inst==='Nubank'?' — modelo digital-first com estrutura de custo estruturalmente diferente dos bancos tradicionais':''}.`;
+  if(pior && pior.inst !== mel.inst)
+    t += ` <strong style="color:${CORES_OLS[pior.inst]||'#333'}">${pior.inst}</strong>
+    fica <em>abaixo do previsto</em> (${fmt(pior.meanR)}) — fatores como risco de crédito, mix de carteira ou estrutura de capital podem estar comprimindo o retorno além do que a EF isolada explica.`;
+  t += `</div>`;
+  return t;
+}
+
+// ── Render de um modelo OLS ───────────────────────────────────────
+let olsCharts = {};
+
+// ── Erros-padrão robustos (Sandwich Estimator) ──────────────────
+// Matriz var-cov robusta: V = (X'X)^-1 · Meat · (X'X)^-1
+//   White (HC0):    Meat = Σ x_i x_i' e_i²              (heterocedasticidade)
+//   Clusterizado:   Meat = Σ_g (Σ_{i∈g} x_i e_i)(...)'  (autocorrelação intra-instituição)
+// Como k≤2 (intercepto+inclinação no Pooled; 1 regressor no FE within),
+// a transposição/inversão/multiplicação são resolvidas em forma fechada.
+function _vSlope2(i01,i11,M00,M01,M11){ return i01*i01*M00 + 2*i01*i11*M01 + i11*i11*M11; }
+function _robFinalize(b,seHC,seCL,dfHC,dfCL,G,n){
+  const pv=(t,df)=>{ const x=df/(df+t*t); return Math.min(1,Math.max(0, ibeta(Math.max(df/2,0.5),0.5,x))); };
+  const tHC=b/Math.max(seHC,1e-15), tCL=b/Math.max(seCL,1e-15);
+  return {seHC,tHC,pHC:pv(Math.abs(tHC),Math.max(dfHC,1)), seCL,tCL,pCL:pv(Math.abs(tCL),Math.max(dfCL,1)), G,n};
+}
+function robustSE(pairs, res, model){
+  const n=pairs.length; if(n<3 || !res) return null;
+  const byG={}; pairs.forEach((p,i)=>{ (byG[p.inst]||(byG[p.inst]=[])).push(i); });
+  const G=Object.keys(byG).length;
+  if(model==='fe'){
+    const grp={}; pairs.forEach(p=>{(grp[p.inst]||(grp[p.inst]=[])).push(p);});
+    const gm={}; for(const g in grp){const a=grp[g]; gm[g]={mx:a.reduce((s,p)=>s+p.x,0)/a.length, my:a.reduce((s,p)=>s+p.y,0)/a.length};}
+    const xs=pairs.map(p=>p.x-gm[p.inst].mx);
+    const es=pairs.map((p,i)=> (p.y-gm[p.inst].my) - res.b*xs[i]);
+    const Sxx=xs.reduce((s,x)=>s+x*x,0); if(Sxx<=1e-12 || (n-G-1)<1) return null;
+    const meatHC=xs.reduce((acc,x,i)=>acc + x*x*es[i]*es[i], 0);
+    const vHC=meatHC/(Sxx*Sxx);
+    let meatCL=0; for(const g in byG){ let sg=0; byG[g].forEach(i=>sg+=xs[i]*es[i]); meatCL+=sg*sg; }
+    const corr=(G/Math.max(G-1,1))*((n-1)/Math.max(n-G-1,1));
+    const vCL=meatCL/(Sxx*Sxx)*corr;
+    return _robFinalize(res.b, Math.sqrt(Math.max(vHC,0)), Math.sqrt(Math.max(vCL,0)), n-G-1, G-1, G, n);
+  } else {
+    let Sx=0,Sxx=0; for(const p of pairs){Sx+=p.x; Sxx+=p.x*p.x;}
+    const det=n*Sxx-Sx*Sx; if(Math.abs(det)<1e-12) return null;
+    const i01=-Sx/det, i11=n/det;
+    const es=pairs.map(p=> p.y-(res.a+res.b*p.x));
+    let M00=0,M01=0,M11=0;
+    pairs.forEach((p,i)=>{ const e2=es[i]*es[i]; M00+=e2; M01+=p.x*e2; M11+=p.x*p.x*e2; });
+    const vHC=_vSlope2(i01,i11,M00,M01,M11);
+    let C00=0,C01=0,C11=0;
+    for(const g in byG){ let s0=0,s1=0; byG[g].forEach(i=>{s0+=es[i]; s1+=pairs[i].x*es[i];}); C00+=s0*s0; C01+=s0*s1; C11+=s1*s1; }
+    const corr=(G/Math.max(G-1,1))*((n-1)/Math.max(n-2,1));
+    const vCL=_vSlope2(i01,i11,C00,C01,C11)*corr;
+    return _robFinalize(res.b, Math.sqrt(Math.max(vHC,0)), Math.sqrt(Math.max(vCL,0)), n-2, G-1, G, n);
+  }
+}
+
+function renderOLS(canvasId, statsId, eqId, interpId, pairs, dep, depLabel, activeInsts, model, xCfg){
+  activeInsts = activeInsts || INST_ALL_OLS;
+  model = model || 'pooled';
+  xCfg = xCfg || XCFG_EF;
+  if(pairs.length < 3){
+    document.getElementById(statsId).innerHTML =
+      `<div style="grid-column:1/-1;color:var(--muted);font-size:12px;padding:10px">Dados insuficientes (N=${pairs.length}). Selecione mais instituições ou um horizonte maior.</div>`;
+    document.getElementById(eqId).textContent = '—';
+    document.getElementById(interpId).innerHTML = '';
+    const _rb0=document.getElementById(canvasId.replace('_chart','_robust')); if(_rb0) _rb0.innerHTML='';
+    if(olsCharts[canvasId]){olsCharts[canvasId].destroy();delete olsCharts[canvasId];}
+    return;
+  }
+  const res = model==='fe' ? olsFixedEffects(pairs) : olsSimple(pairs);
+  if(!res){ document.getElementById(statsId).innerHTML='<p style="color:red">Dados insuficientes</p>'; return; }
+  let robRes=null; try{ robRes = robustSE(pairs, res, model); }catch(_e){ robRes=null; }
+
+  // ── Gráfico de dispersão + reta ──────────────────────────────
+  if(olsCharts[canvasId]){ olsCharts[canvasId].destroy(); }
+
+  // Legenda dinâmica
+  const legId = canvasId.replace('_chart','_leg');
+  const legEl = document.getElementById(legId);
+  if(legEl){
+    legEl.innerHTML = activeInsts.map(inst=>
+      `<span class="ols-legend-item"><span class="ols-legend-dot" style="background:${CORES_OLS[inst]}"></span>${inst}</span>`
+    ).join('') + `<span class="ols-legend-item"><span class="ols-legend-line" style="background:var(--gold)"></span>${model==='fe'?'Reta Within (FE)':'Reta OLS'}</span>`;
+  }
+
+  const datasets = activeInsts.map(inst=>({
+    label: inst,
+    data: pairs.filter(p=>p.inst===inst).map(p=>({x:p.x, y:p.y, q:p.q})),
+    backgroundColor: hexAlpha(CORES_OLS[inst]||'#888', 0.65),
+    borderColor: CORES_OLS[inst]||'#888',
+    borderWidth: 1.5,
+    pointRadius: 6,
+    pointHoverRadius: 9,
+    type: 'scatter'
+  }));
+
+  // Linha de regressão
+  const xs = pairs.map(p=>p.x);
+  datasets.push({
+    label: 'Reta OLS',
+    data: regrLine(res, xs),
+    type: 'line',
+    borderColor: '#C5A880',
+    borderWidth: 2.5,
+    borderDash: [5,3],
+    pointRadius: 0,
+    fill: false,
+    tension: 0
+  });
+
+  // Intervalo de confiança (±1 SE visual)
+  const xmin=Math.min(...xs)-0.02, xmax=Math.max(...xs)+0.02;
+  const npts=40;
+  const ciUpper=[], ciLower=[];
+  // banda indicativa ±1,96·EP — within (FE) ou clássica (Pooled)
+  const bandS2  = model==='fe' ? res.s2  : pairs.reduce((s,p)=>s+(p.y-(res.a+res.b*p.x))**2,0)/Math.max(res.n-2,1);
+  const bandSxx = model==='fe' ? res.Sxx : pairs.reduce((s,p)=>s+(p.x-res.xm)**2,0);
+  for(let i=0;i<=npts;i++){
+    const xp=xmin+(xmax-xmin)*i/npts;
+    const se_y=Math.sqrt(bandS2*(1/res.n+(xp-res.xm)**2/Math.max(bandSxx,1e-15)));
+    const yp=res.a+res.b*xp;
+    ciUpper.push({x:xp,y:yp+1.96*se_y});
+    ciLower.push({x:xp,y:yp-1.96*se_y});
+  }
+  datasets.push({
+    label: 'IC 95%',
+    data: ciUpper,
+    type:'line',borderColor:'transparent',
+    backgroundColor:'rgba(197,168,128,0.10)',
+    pointRadius:0,fill:'+1',tension:0.3
+  },{
+    label:'_ci_lower',
+    data:ciLower,
+    type:'line',borderColor:'transparent',
+    backgroundColor:'rgba(197,168,128,0.10)',
+    pointRadius:0,fill:false,tension:0.3
+  });
+
+  const yvals=pairs.map(p=>p.y);
+  const ypad=(Math.max(...yvals)-Math.min(...yvals))*0.12;
+
+  olsCharts[canvasId] = new Chart(document.getElementById(canvasId),{
+    type:'scatter',
+    data:{datasets},
+    options:{
+      responsive:true, maintainAspectRatio:false, animation:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'#0A1931',borderColor:'#C5A880',borderWidth:1,
+          titleColor:'#C5A880',bodyColor:'#e8eaf6',padding:10,
+          filter: item => item.dataset.label !== '_ci_lower' && item.dataset.label !== 'IC 95%',
+          callbacks:{
+            title: items=>{
+              const d=items[0];
+              return d.dataset.label==='Reta OLS'?'Reta de Regressão':d.dataset.label;
+            },
+            label: ctx=>{
+              if(ctx.dataset.label==='Reta OLS') return ` ${depLabel}: ${(ctx.parsed.y*100).toFixed(1)}%`;
+              const prev = (res.a+res.b*ctx.parsed.x)*100;
+              const resid = ctx.parsed.y*100 - prev;
+              return [`  Período: ${ctx.raw.q||''}`,`  ${xCfg.short}: ${(ctx.parsed.x*100).toFixed(1)}%`,`  ${depLabel}: ${(ctx.parsed.y*100).toFixed(1)}%`,`  Previsto: ${prev.toFixed(1)}%`,`  Resíduo: ${resid>=0?'+':''}${resid.toFixed(1)}pp`];
+            }
+          }
+        }
+      },
+      scales:{
+        x:{
+          title:{display:true,text:xCfg.axis,color:'#374151',font:{size:11}},
+          ticks:{color:'#374151',font:{size:10},callback:v=>(v*100).toFixed(0)+'%'},
+          grid:{color:'#f0f0f0'}
+        },
+        y:{
+          title:{display:true,text:`${depLabel} (%)`,color:'#374151',font:{size:11}},
+          min: (Math.min(...yvals)-ypad),
+          max: (Math.max(...yvals)+ypad),
+          ticks:{color:'#374151',font:{size:10},callback:v=>(v*100).toFixed(0)+'%'},
+          grid:{color:'#f0f0f0'}
+        }
+      }
+    }
+  });
+
+  // ── Stats cards ──────────────────────────────────────────────
+  const statsData=[
+    {v:`${(res.r2*100).toFixed(1)}%`,  l:model==='fe'?'R² (within)':'R²',          s:model==='fe'?'Variância intra-grupo':'Variância explicada'},
+    {v:`${(res.r*100<0?'':'+')+(res.r*100).toFixed(1)}%`, l:'Correlação (r)', s:res.r<0?'Negativa':'Positiva'},
+    {v:`${res.F.toFixed(1)}`,           l:'F-estatístico',s:`p=${res.pF<0.001?'<0,001':res.pF.toFixed(3)}`},
+    {v:`${res.dw.toFixed(2)}`,          l:'Durbin-Watson', s:res.dw<1.5?'⚠ Autocorr.':res.dw>2.5?'⚠ Autocorr.':'✓ OK'},
+  ];
+  document.getElementById(statsId).innerHTML = statsData.map(d=>
+    `<div class="ols-stat"><div class="sv">${d.v}</div><div class="sl">${d.l}</div><div class="ss">${d.s}</div></div>`
+  ).join('');
+
+  // ── Rigor Estatístico e Robustez (erros-padrão robustos) ──
+  const robId = canvasId.replace('_chart','_robust');
+  const robEl = document.getElementById(robId);
+  if(robEl){
+    const rob = robRes;
+    if(rob){
+      const star=p=> p<0.01?'***':p<0.05?'**':p<0.10?'*':'';
+      const pf=p=> p<0.001?'<0,001':p.toFixed(3);
+      robEl.innerHTML =
+        `<div class="rob-head">Rigor Estatístico e Robustez <span class="rob-tag">β · erros-padrão corrigidos</span></div>`+
+        `<div class="tbl-wrap"><table class="rob-tbl"><tr><th>Estimador</th><th>SE (p.p.)</th><th>t</th><th>p-valor</th></tr>`+
+        `<tr><td>Clássico (OLS)</td><td>${(res.seb*100).toFixed(2)}</td><td>${res.tb.toFixed(2)}</td><td>${pf(res.pb)} ${star(res.pb)}</td></tr>`+
+        `<tr><td>White (HC0)</td><td>${(rob.seHC*100).toFixed(2)}</td><td>${rob.tHC.toFixed(2)}</td><td>${pf(rob.pHC)} ${star(rob.pHC)}</td></tr>`+
+        `<tr class="rob-hl"><td>Clusterizado · instituição (G=${rob.G})</td><td>${(rob.seCL*100).toFixed(2)}</td><td>${rob.tCL.toFixed(2)}</td><td>${pf(rob.pCL)} ${star(rob.pCL)}</td></tr>`+
+        `</table></div>`+
+        `<div class="rob-note"><strong>White (HC0)</strong> corrige heterocedasticidade (variância do erro que varia com o nível do regressor); o erro-padrão <strong>clusterizado por instituição</strong>, exibido na linha destacada acima, é a <strong>base de inferência adotada</strong> &mdash; absorve a autocorrelação serial intra-banco que deprime o Durbin-Watson.</div>`;
+    } else { robEl.innerHTML=''; }
+  }
+
+  // ── Equação estimada ─────────────────────────────────────────
+  const bSign = res.b>=0?'+':'';
+  if(model==='fe'){
+    document.getElementById(eqId).innerHTML =
+      `<strong>${depLabel}</strong> = α<sub>i</sub> ${bSign}${(res.b*100).toFixed(2)}% × ${xCfg.short} &nbsp;<span style="font-size:10px;color:var(--muted)">(within · efeitos fixos)</span>` +
+      `<br><span style="font-size:10px;color:var(--muted)">` +
+      `β: ${(res.b*100).toFixed(2)}%  SE=${(res.seb*100).toFixed(2)}  t=${res.tb.toFixed(2)}  ${sigStr(res.pb)}&nbsp;&nbsp;|&nbsp;&nbsp;` +
+      `α<sub>i</sub>: ${res.G} interceptos por instituição (absorvidos)</span>` +
+      `<br><span style="font-size:10px;color:var(--muted)">N = ${res.n} obs. · G = ${res.G} grupos &nbsp;|&nbsp; R²(within) = ${(res.r2*100).toFixed(1)}%  R²-adj = ${(res.r2adj*100).toFixed(1)}% &nbsp;|&nbsp; F(1,${res.dfres}) = ${res.F.toFixed(1)} (p${res.pF<0.001?'<0,001':'='+res.pF.toFixed(3)})</span>`;
+  } else {
+    document.getElementById(eqId).innerHTML =
+      `<strong>${depLabel}</strong> = ${(res.a*100).toFixed(2)}% ${bSign}${(res.b*100).toFixed(2)}% × ${xCfg.short}` +
+      `<br><span style="font-size:10px;color:var(--muted)">` +
+      `α: ${(res.a*100).toFixed(2)}%  SE=${(res.sea*100).toFixed(2)}  t=${res.ta.toFixed(2)}  ${sigStr(res.pa)}&nbsp;&nbsp;|&nbsp;&nbsp;` +
+      `β: ${(res.b*100).toFixed(2)}%  SE=${(res.seb*100).toFixed(2)}  t=${res.tb.toFixed(2)}  ${sigStr(res.pb)}</span>` +
+      `<br><span style="font-size:10px;color:var(--muted)">N = ${res.n} obs. &nbsp;|&nbsp; R² = ${(res.r2*100).toFixed(1)}%  R²-adj = ${(res.r2adj*100).toFixed(1)}% &nbsp;|&nbsp; F(1,${res.n-2}) = ${res.F.toFixed(1)} (p${res.pF<0.001?'<0,001':'='+res.pF.toFixed(3)})</span>`;
+  }
+
+  // ── Interpretação automática ──────────────────────────────────
+  const bpp = (res.b).toFixed(2);   // β em p.p. por +1 p.p. de EF (frações: β*0.01*100 = β)
+  const aSign = res.b >= 0;
+  const sigOk = res.pb < 0.05;
+  const sigWord = res.pb<0.001?'altamente significativo (p<0,001)':res.pb<0.01?'muito significativo (p<0,01)':res.pb<0.05?'significativo (p<0,05)':res.pb<0.10?'marginalmente significativo (p<0,10)':'não significativo (p≥0,10)';
+  const clSig = p => p<0.01 ? 'permanece altamente significativo sob inferência clusterizada'
+    : p<0.05 ? 'permanece significativo a 5% sob cluster'
+    : p<0.10 ? 'torna-se apenas marginalmente significativo (10%) sob inferência clusterizada — sinal de sensibilidade à composição da amostra'
+    : 'perde significância sob erros clusterizados';
+  const clPhrase = robRes ? `<br><br><strong>Sob erros clusterizados (p = ${robRes.pCL<0.001?'<0,001':robRes.pCL.toFixed(3)}):</strong> o coeficiente ${clSig(robRes.pCL)}. Os erros-padrão clusterizados por instituição (exibidos no card acima) são a base de inferência adotada — absorvem a autocorrelação serial intra-banco.` : '';
+
+  if(model==='fe'){
+    const feHi = res.fe[0], feLo = res.fe[res.fe.length-1];
+    const dwOk = res.dw>=1.5 && res.dw<=2.5;
+    document.getElementById(interpId).innerHTML =
+      `<strong>Leitura do coeficiente β (within):</strong> isolando o efeito fixo de cada instituição, cada aumento de 1 p.p. no ${xCfg.varName} associa-se a
+       <strong style="color:${sigColor(res.pb)}">${bpp >= 0 ? '+' : ''}${bpp} p.p.</strong> no ${depLabel} — coeficiente <strong>${sigWord}</strong>. É a sensibilidade marginal <em>intra-grupo</em>, depurada das diferenças estruturais entre os bancos.<br><br>` +
+      `<strong>Heterogeneidade controlada:</strong> o modelo absorve <strong>${res.G} interceptos fixos</strong> (α<sub>i</sub>), um por instituição. Maior efeito fixo: <strong style="color:${CORES_OLS[feHi.inst]||'#333'}">${feHi.inst}</strong> (α≈${(feHi.alpha*100).toFixed(1)}%); menor: <strong style="color:${CORES_OLS[feLo.inst]||'#333'}">${feLo.inst}</strong> (α≈${(feLo.alpha*100).toFixed(1)}%) — confirmando que capital e eficiência diferem estruturalmente entre os bancos.<br><br>` +
+      `<strong>Durbin-Watson = ${res.dw.toFixed(2)}:</strong> ${dwOk
+        ? 'a transformação within aproximou os resíduos da independência — autocorrelação serial controlada.'
+        : 'a transformação within <strong>reduz, mas não elimina</strong> a autocorrelação serial (o DW sobe de ~0,4–0,5 no Pooled, mas permanece distante de 2,0) — por isso a inferência se apoia nos erros-padrão clusterizados, que a absorvem por construção.'}<br><br>` +
+      `<strong>R² within = ${(res.r2*100).toFixed(1)}%:</strong> parcela da variação <em>intra-instituição</em> do ${depLabel} explicada por ${xCfg.short}, após remover os níveis médios de cada banco.` +
+      clPhrase +
+      buildComparTable(pairs, res, depLabel, activeInsts, xCfg.short);
+  } else {
+    document.getElementById(interpId).innerHTML =
+      `<strong>Leitura do coeficiente β:</strong> cada aumento de 1 p.p. no ${xCfg.varName} está associado a uma variação de
+       <strong style="color:${sigColor(res.pb)}">${bpp >= 0 ? '+' : ''}${bpp} p.p.</strong> no ${depLabel} — coeficiente <strong>${sigWord}</strong>.<br><br>` +
+      `<strong>Sinal:</strong> ${xCfg.sign(res, depLabel)}<br><br>` +
+      `<strong>Poder explicativo:</strong> o ${xCfg.varName} explica <strong>${(res.r2*100).toFixed(1)}%</strong> da variação total no ${depLabel} — ` +
+      `${res.r2>0.5?'ajuste forte para um modelo univariado':res.r2>0.3?'ajuste moderado, esperado dado o escopo univariado':'ajuste modesto; variáveis omitidas (NPL, Basileia, SELIC) provavelmente explicam o restante'}.<br><br>` +
+      `<strong>Durbin-Watson = ${res.dw.toFixed(2)}:</strong> ${res.dw>=1.5&&res.dw<=2.5
+        ? 'sem evidência de autocorrelação serial — resíduos comportados.'
+        : '⚠ autocorrelação serial nos resíduos (componente de nível persistente por instituição) — por isso a inferência adota os erros-padrão clusterizados por instituição, que a absorvem; o estimador de Efeitos Fixos a reduz parcialmente.'}` +
+      clPhrase +
+      buildComparTable(pairs, res, depLabel, activeInsts, xCfg.short);
+  }
+}
+
+// ── Bootstrap e atualização dos 2 modelos ────────────────────────
+function syncModel(val){
+  ['ols-model-econometria','ols-model-matrizes','ols-model-view2','ols-model-view3'].forEach(id=>{
+    const el = document.getElementById(id); if(el) el.value = val;
+  });
+  olsUpdate();
+}
+
+function olsUpdate(){
+  const {pairs1, pairs2, activeInsts} = buildOLSData();
+  const model = (
+    document.getElementById('ols-model-econometria') ||
+    document.getElementById('ols-model-matrizes') ||
+    document.getElementById('ols-model-view2') ||
+    document.getElementById('ols-model-view3') ||
+    {value:'pooled'}
+  ).value;
+  renderOLS('ols1_chart','ols1_stats','ols1_eq','ols1_interp', pairs1, 'ROE',   'ROE Anualizado',   activeInsts, model);
+  renderOLS('ols2_chart','ols2_stats','ols2_eq','ols2_interp', pairs2, 'RAROC', 'RAROC Proxy Anualizado', activeInsts, model);
+  // ── Regressões 3-5: NPL (risco de crédito) como variável explicativa ──
+  const npl = buildNPLData();
+  renderOLS('ols3_chart','ols3_stats','ols3_eq','ols3_interp', npl.pNimNpl,   'NIM',   'NIM Anualizado',       npl.activeInsts, model, XCFG_NPL_NIM);
+  renderOLS('ols4_chart','ols4_stats','ols4_eq','ols4_interp', npl.pEfNpl,    'EF',    'Índice de Eficiência', npl.activeInsts, model, XCFG_NPL_EF);
+  renderOLS('ols5_chart','ols5_stats','ols5_eq','ols5_interp', npl.pRarocNpl, 'RAROC', 'RAROC Anualizado',     npl.activeInsts, model, XCFG_NPL_RAROC);
+}
+function initOLS(){ olsUpdate(); }
+
+setTimeout(initOLS, 250);
+
+</script>
+</body>
+</html>
